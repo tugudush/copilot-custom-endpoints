@@ -43,6 +43,7 @@ A comparison of models available through **GitHub Copilot** (native or extension
 | 27  | **GLM 5.3 Flash**              | Z.ai      | Custom endpoint   | **27.8**                           | —                  | —                  | —                                 | —               | —                       | —               | —              | —                            | —                          | —             | —                |
 | 28  | **GPT-6 Luna**                 | OpenAI    | Copilot native    | **27.8**                           | —                  | —                  | —                                 | —               | —                       | —               | —              | —                            | —                          | —             | —                |
 | 29  | **MiMo V2.6 Flash**            | Xiaomi    | Custom endpoint   | **26.7**                           | —                  | —                  | —                                 | —               | —                       | —               | —              | —                            | —                          | —             | —                |
+| 30  | **GLM 5.4¹⁶**                  | Z.ai      | Custom endpoint   | —                                  | —                  | —                  | —                                 | —               | —                       | —               | —              | —                            | —                          | —             | —                |
 
 ## Footnotes
 
@@ -75,6 +76,8 @@ A comparison of models available through **GitHub Copilot** (native or extension
 ¹⁴ Haiku 5.5: [Anthropic launch table](https://www.anthropic.com/claude-haiku-5-5). GDPval-AA, AA-Briefcase, and OSWorld are Anthropic's own runs; OSWorld is the offline-subset partial-reward result.
 
 ¹⁵ MiMo V2.6 Pro UltraSpeed is the latency-focused service tier of Pro — same quality, so it shares Pro's AA score while remaining a separate priced API entry.
+
+¹⁶ GLM 5.4: launched for pay-as-you-go API on December 2, 2026 ([docs](https://docs.z.ai/guides/llm/glm-5.4), [blog](https://z.ai/blog/glm-5.4)). Neither Artificial Analysis nor Z.ai has published an AA Intelligence Index or standard public benchmark table for GLM 5.4 yet; Z.ai currently publishes only a 30B iso-parameter ablation and a pairwise Win Rate chart (vs GLM-5.3: 51.1% Win / 25.7% Tie / 23.1% Lose; vs Kimi K3.1 Pro: 41.8% / 26.9% / 31.3%; vs DeepSeek-V4.1-Flash-1017: 36.6% / 30.2% / 33.2%).
 
 ## Column definitions: what each benchmark measures
 

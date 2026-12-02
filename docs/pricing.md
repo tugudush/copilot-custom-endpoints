@@ -49,6 +49,7 @@ AA Intelligence Index values use the **v5.0/v5.0.1** scale; per-model measuremen
 | **GPT-6.2 Astra**            | OpenAI    | **~$0.1288**          | **62.1**           | $8.00                         | $0.40                         | $40.00                        | ~$8.00       | 1M             |
 | **GPT-6 Astra**              | OpenAI    | **~$0.1757**          | **56.9**           | $10.00                        | $1.00                         | $50.00                        | ~$10.00      | 1M             |
 | **Claude Fable 5.1**         | Anthropic | **~$0.2012**          | **49.7**           | $10.00                        | $0.25                         | $50.00                        | ~$10.00      | 1M             |
+| **GLM 5.4**                  | Z.ai      | —                     | —                  | $1.40                         | $0.26                         | $4.40                         | ~$1.14       | 1M             |
 
 Cost per intelligence = estimated session cost ÷ Intelligence Index score. Session cost assumes ~10K input + ~2K output tokens per turn, 50 turns.
 
@@ -64,10 +65,11 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - **Kimi K3.1 Pro and MiniMax M3.1 Flash:** both always think, so control cost with `reasoning_effort`. See [kimi.md](models/kimi.md) and [minimax.md](models/minimax.md).
 > - **Muse Spark 1.3:** the day-one `muse-spark-1.3-contributor` SKU is excluded because Meta may train future models on its prompts and completions.
 > - **Qwen:** Qwen 3.8 Max pricing is tiered by input tokens per request (non-thinking rates shown); new Model Studio users get 1M input + 1M output free tokens per model for 90 days. Qwen 4 Max has a single rate set on Model Studio's international console, used here.
+> - **GLM 5.4:** Launched for pay-as-you-go API on December 2, 2026 at the same token rates as GLM 5.3; placed at the bottom because Artificial Analysis has not published an Intelligence Index score yet.
 > - Artificial Analysis measures several models as very verbose (Qwen 4 Max: 127M output tokens on its Intelligence Index run vs a 65.4M median), so real sessions can cost more than the modeled token counts.
 > - For typical Copilot chat usage (short-to-medium prompts), you'll almost always fall in the lowest pricing tier.
 
-> Prices last verified: November 22, 2026. Always check the official pages for the latest rates:
+> Prices last verified: December 2, 2026. Always check the official pages for the latest rates:
 >
 > - [GitHub Copilot models & pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)
 > - [OpenAI pricing](https://openai.com/api/pricing/)
@@ -125,6 +127,8 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - [MiniMax M3.1 Flash announcement](https://www.minimax.io/blog/minimax-m31f)
 > - [MiniMax M3.1 Flash model docs](https://platform.minimax.io/docs/guides/text-generation)
 > - [Z.ai (GLM) pricing](https://docs.z.ai/guides/overview/pricing)
+> - [Z.ai GLM-5.4 guide](https://docs.z.ai/guides/llm/glm-5.4)
+> - [Z.ai GLM-5.4 announcement](https://z.ai/blog/glm-5.4)
 > - [Kimi pricing](https://platform.kimi.ai/docs/pricing)
 > - [Kimi K3.1 Pro quickstart](https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart)
 > - [xAI model pricing](https://docs.x.ai/docs/models)

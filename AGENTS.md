@@ -18,6 +18,7 @@ This repository keeps durable validation records for custom language-model endpo
 - **DeepSeek V4.1 Flash** — `deepseek-flash`; direct custom endpoint (no proxy) wire-validated 2026-11-14, with the [DeepSeek for Copilot Chat](https://marketplace.visualstudio.com/items?itemName=Vizards.deepseek-v4-for-copilot) extension as the reasoning-visible alternative. See [docs/models/deepseek.md](docs/models/deepseek.md).
 - **Xiaomi MiMo V2.6 Pro / Flash / Pro UltraSpeed** — optional proxy `proxy/mimo-proxy.mjs`. See [docs/models/mimo.md](docs/models/mimo.md).
 - **MiniMax M3.1 Flash** (October 19, 2026) — `MiniMax-M3.1-Flash`; always-thinking; direct, no proxy. See [docs/models/minimax.md](docs/models/minimax.md).
+- **GLM 5.4** (Z.ai, pay-as-you-go API Dec 2, 2026) — `glm-5.4`; multimodal (text, image, video, file input); always-thinking; direct, no proxy. Documented in [docs/models/glm.md](docs/models/glm.md); not yet verified in VS Code.
 - **GLM 5.3** (Z.ai, August 18, 2026) — text-only; always-thinking; direct, no proxy. See [docs/models/glm.md](docs/models/glm.md).
 - **GLM 5.3 Flash** (Z.ai, August 26, 2026) — multimodal (text + image input); always-thinking; direct, no proxy. See [docs/models/glm.md](docs/models/glm.md).
 
@@ -156,12 +157,12 @@ When using the proxy, update VS Code config to point all MiMo V2.6 model URLs to
 
 ### GLM (Z.ai / Zhipu AI)
 
-- Direct VS Code → Z.ai PaaS works without a proxy for `glm-5.3-flash`, `glm-5.3`, `glm-5.2`, and `glm-5.1`.
+- Direct VS Code → Z.ai PaaS works without a proxy for `glm-5.3-flash`, `glm-5.3`, `glm-5.2`, and `glm-5.1`; `glm-5.4` uses the same endpoint and parameters (documented Dec 2, 2026, not yet live-validated in VS Code).
 - Supported config on VS Code 1.146: `modelOptions` for `temperature`/`top_p` and `supportsReasoningEffort` + `reasoningEffortFormat: "chat-completions"` for effort. Server-side `temperature` is hard-capped at `1.0` — never send `> 1.0`.
-- **GLM 5.3 and GLM 5.3 Flash are always-thinking** — `thinking.type` only supports `enabled` (disabling reasoning is not supported) and `reasoning_effort` accepts `low`/`high`/`max` (default `max`). `requestBody.thinking` is dropped on 1.146, which is harmless here because the provider thinks by default.
+- **GLM 5.4, GLM 5.3, and GLM 5.3 Flash are always-thinking** — `thinking.type` only supports `enabled` (disabling reasoning is not supported) and `reasoning_effort` accepts `low`/`high`/`max` (default `max`). `requestBody.thinking` is dropped on 1.146, which is harmless here because the provider thinks by default.
 - `tool_choice` only supports `auto`; VS Code's default is `auto` so no override needed.
-- `clear_thinking` defaults to `true` on Z.ai's server, which **strips historical `reasoning_content`** between turns. Measured 2026-11-13: VS Code did not replay `reasoning_content` on the GLM tool turn either, and Z.ai accepted a request with no `thinking` object at all — so the server defaults already fit this client. It cannot be changed from `chatLanguageModels.json` on 1.146 (`requestBody` is dropped), so leave the server default. (Exception note: Z.ai's GLM-5.3-Flash docs recommend `thinking.clear_thinking: false` for clients that preserve `reasoning_content` — e.g. Claude Code / agent SDKs — not for the VS Code custom-endpoint path.)
-- Vision is supported on `glm-5.3-flash` (native multimodal). `glm-5.3`, `glm-5.2`, and `glm-5.1` are text-only.
+- `clear_thinking` defaults to `true` on Z.ai's server, which **strips historical `reasoning_content`** between turns. Measured 2026-11-13: VS Code did not replay `reasoning_content` on the GLM tool turn either, and Z.ai accepted a request with no `thinking` object at all — so the server defaults already fit this client. It cannot be changed from `chatLanguageModels.json` on 1.146 (`requestBody` is dropped), so leave the server default. (Exception note: Z.ai's GLM-5.4 and GLM-5.3-Flash docs recommend `thinking.clear_thinking: false` for clients that preserve `reasoning_content` — e.g. Claude Code / agent SDKs — not for the VS Code custom-endpoint path.)
+- Vision is supported on `glm-5.4` (multimodal: text, image, video, file) and `glm-5.3-flash` (native multimodal). `glm-5.3`, `glm-5.2`, and `glm-5.1` are text-only.
 - Endpoint (international): `https://api.z.ai/api/paas/v4/chat/completions`. China: `https://open.bigmodel.cn/api/paas/v4/chat/completions`.
 - Auth: `Authorization: Bearer $ZAI_API_KEY` header (standard).
 - The **GLM Coding Plan** endpoint is **not** usable from VS Code custom endpoints — it is locked to a curated list of officially supported tools. Use the general PaaS endpoint above.
