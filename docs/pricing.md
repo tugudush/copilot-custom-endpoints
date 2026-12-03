@@ -16,7 +16,7 @@ All prices below are in **USD per 1M tokens** (non-cached). To convert to AI cre
 
 All models are listed together below, sorted by Cost per intelligence ascending (lower is better). Models without a Cost per intelligence are ordered by estimated session cost ascending. Session cost assumes ~10K input + ~2K output tokens per turn, 50 turns.
 
-AA Intelligence Index values use the **v5.0/v5.0.1** scale; per-model measurement caveats (thinking level, index version) live in [benchmarks.md](benchmarks.md).
+AA Intelligence Index values use the **v5.0–v5.0.2** scale; per-model measurement caveats (thinking level, index version) live in [benchmarks.md](benchmarks.md).
 
 | Model                        | Provider  | Cost per intelligence | Intelligence Score | Input (per 1M)                | Cached input                  | Output (per 1M)               | Est. session | Context window |
 | ---------------------------- | --------- | --------------------- | ------------------ | ----------------------------- | ----------------------------- | ----------------------------- | ------------ | -------------- |
@@ -28,6 +28,7 @@ AA Intelligence Index values use the **v5.0/v5.0.1** scale; per-model measuremen
 | **DeepSeek V4.1 Flash 1017** | DeepSeek  | **~$0.0084**          | **32**             | $0.30                         | $0.006                        | $1.20                         | ~$0.27       | 1M             |
 | **MiMo V2.6 Pro**            | Xiaomi    | **~$0.0102**          | **29.9**           | $0.435                        | $0.0036                       | $0.87                         | ~$0.30       | 1M             |
 | **GPT-6.1 Terra**            | OpenAI    | **~$0.0196**          | **51**             | $1.00                         | $0.05                         | $5.00                         | ~$1.00       | 1M             |
+| **Amazon Ergo 1.0**          | Amazon    | **~$0.0211**          | **38**             | $1.00                         | $0.03                         | $3.00                         | ~$0.80       | 1M             |
 | **Gemini 3.8 Flash**         | Google    | **~$0.0246**          | **30.5**           | $0.75                         | $0.075                        | $3.75                         | ~$0.75       | 1M             |
 | **Gemini 4 Hydrogen**        | Google    | **~$0.0278**          | **54**             | $1.50                         | $0.075                        | $7.50                         | ~$1.50       | 1M             |
 | **Qwen 4 Max**               | DashScope | **~$0.0279**          | **43**             | $1.50                         | $0.075                        | $4.50                         | ~$1.20       | 1M             |
@@ -63,15 +64,20 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - **Gemini 4 Hydrogen:** flat rates across the full 1M window, unaffected by the December 1 step. Batch and Flex are half price ($0.75 / $3.75); Priority is $2.70 / $13.50; a free tier is available in AI Studio. Always thinks — token spend rises with the thinking level.
 > - **Gemini 4 Neon:** flat rates across the full 1M window with no December 1 step (50% above Carbon's intro rates, 25% below Carbon's December rates). Explicit caching is unsupported; implicit caching needs prompts of at least 4,096 tokens; Gemini API paid tier only, no free tier. Always thinks (`minimal` is rejected) — token spend rises with the thinking level.
 > - **Kimi K3.1 Pro and MiniMax M3.1 Flash:** both always think, so control cost with `reasoning_effort`. See [kimi.md](models/kimi.md) and [minimax.md](models/minimax.md).
+> - **Amazon Ergo 1.0:** Bedrock global cross-Region rates; US cross-Region is $1.10 / $3.30 / $0.033 cache. Always thinks, so output spend includes reasoning; text-only. Endpoint wire-validated 2026-12-03; not yet VS Code-validated. See [amazon-ergo.md](models/amazon-ergo.md).
 > - **Muse Spark 1.3:** the day-one `muse-spark-1.3-contributor` SKU is excluded because Meta may train future models on its prompts and completions.
 > - **Qwen:** Qwen 3.8 Max pricing is tiered by input tokens per request (non-thinking rates shown); new Model Studio users get 1M input + 1M output free tokens per model for 90 days. Qwen 4 Max has a single rate set on Model Studio's international console, used here.
 > - **GLM 5.4:** Launched for pay-as-you-go API on December 2, 2026 at the same token rates as GLM 5.3; placed at the bottom because Artificial Analysis has not published an Intelligence Index score yet.
 > - Artificial Analysis measures several models as very verbose (Qwen 4 Max: 127M output tokens on its Intelligence Index run vs a 65.4M median), so real sessions can cost more than the modeled token counts.
 > - For typical Copilot chat usage (short-to-medium prompts), you'll almost always fall in the lowest pricing tier.
 
-> Prices last verified: December 2, 2026. Always check the official pages for the latest rates:
+> Prices last verified: December 3, 2026. Always check the official pages for the latest rates:
 >
 > - [GitHub Copilot models & pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)
+> - [Amazon Bedrock Ergo pricing](https://aws.amazon.com/products/ergo/pricing/)
+> - [Amazon Ergo-1.0 model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html)
+> - [Amazon Ergo announcement](https://www.aboutamazon.com/amazon-ergo)
+> - [Artificial Analysis Amazon Ergo](https://artificialanalysis.ai/models/amazon-ergo)
 > - [OpenAI pricing](https://openai.com/api/pricing/)
 > - [OpenAI GPT-6.2 Astra and Sol announcement](https://openai.com/index/introducing-gpt-6-2-astra-sol/)
 > - [GitHub Copilot GPT-6.2 Astra and Sol release](https://github.blog/changelog/2026-11-17-openais-gpt-6-2-astra-and-gpt-6-2-sol-now-available/)
