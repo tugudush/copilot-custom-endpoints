@@ -1,6 +1,6 @@
 # GitHub Copilot Custom Endpoints
 
-> **TL;DR** — GitHub Copilot switched to usage-based billing on **June 1, 2026**. Every chat and agent session now burns AI credits — fast. This repo shows you how to plug **cheaper non-GitHub models** (DeepSeek, Kimi, Qwen, MiMo, MiniMax, GLM) into VS Code's Copilot chat — often **5–55× cheaper** than the built-ins — while keeping agent mode, tools, streaming, and vision.
+> **TL;DR** — GitHub Copilot switched to usage-based billing on **June 1, 2026**. Every chat and agent session now burns AI credits — fast. This repo shows you how to plug **cheaper non-GitHub models** (DeepSeek, Kimi, Qwen, MiMo, MiniMax, GLM, Amazon Ergo) into VS Code's Copilot chat — often **5–55× cheaper** than the built-ins — while keeping agent mode, tools, streaming, and vision.
 
 ## What is this?
 
@@ -33,6 +33,7 @@ That's it. No code, no servers to manage (unless the model specifically needs th
 | **GLM 5.3 Flash**            | Z.ai      | No                 | ✅     | [Manual setup](docs/models/glm.md)                                                                                                         |
 | **GLM 5.3**                  | Z.ai      | No                 | ❌     | [Manual setup](docs/models/glm.md)                                                                                                         |
 | **DeepSeek V4.1 Flash 1017** | DeepSeek  | No                 | ✅     | [Manual setup](docs/models/deepseek.md) / [Extension](https://marketplace.visualstudio.com/items?itemName=Vizards.deepseek-v4-for-copilot) |
+| **Amazon Ergo 1.0**          | Amazon    | No                 | ❌     | [Manual setup](docs/models/amazon-ergo.md)                                                                                                 |
 
 > **Yes (tools)** = proxy recommended for agent/tool loops; plain chat works direct (see the setup guide). **Yes (required)** = the direct path fails, so the proxy is mandatory.
 
@@ -139,7 +140,7 @@ It approximates the cost of one point on the AA Intelligence Index under the com
 
 For example, GLM 5.3 Flash is `(0.5 × $0.15) + (0.1 × $0.50) = $0.125`, shown as `~$0.13`. Cached-input discounts are not included. Actual costs vary with context length, output length, caching, pricing tiers, promotions, and provider billing. DeepSeek estimates use peak rates; official off-peak rates are half.
 
-The current AA values are **Artificial Analysis Intelligence Index v5.0/v5.0.1** composites (re-based from v4.3.2 on October 31, 2026 — not comparable with earlier revisions of this table). **Every pricing cell comes from first-party provider pricing or GitHub Copilot's official billing table, never OpenRouter.**
+The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2** composites (re-based from v4.3.2 on October 31, 2026 — not comparable with earlier revisions of this table). **Every pricing cell comes from first-party provider pricing or GitHub Copilot's official billing table, never OpenRouter.**
 
 | Model                        | Provider  | Cost per intelligence | Intelligence Score | Est. session | Vision | Context window |
 | ---------------------------- | --------- | --------------------- | ------------------ | ------------ | ------ | -------------- |
@@ -151,6 +152,7 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0/v5.0.1**
 | **DeepSeek V4.1 Flash 1017** | DeepSeek  | **~$0.0084**          | **32**             | ~$0.27       | ✅     | 1M             |
 | **MiMo V2.6 Pro**            | Xiaomi    | **~$0.0102**          | **29.9**           | ~$0.30       | ✅     | 1M             |
 | **GPT-6.1 Terra**            | OpenAI    | **~$0.0196**          | **51**             | ~$1.00       | ✅     | 1M             |
+| **Amazon Ergo 1.0**          | Amazon    | **~$0.0211**          | **38**             | ~$0.80       | ❌     | 1M             |
 | **Gemini 3.8 Flash**         | Google    | **~$0.0246**          | **30.5**           | ~$0.75       | ✅     | 1M             |
 | **Gemini 4 Hydrogen**        | Google    | **~$0.0278**          | **54**             | ~$1.50       | ✅     | 1M             |
 | **Qwen 4 Max**               | DashScope | **~$0.0279**          | **43**             | ~$1.20       | ✅     | 1M             |
@@ -176,6 +178,7 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0/v5.0.1**
 
 > `MiMo V2.6 Pro UltraSpeed` uses the MiMo V2.6 Pro score (same quality, lower latency).
 > `GLM 5.4` launched for pay-as-you-go API on December 2, 2026 at the same token rates as GLM 5.3; it is listed at the bottom because Artificial Analysis has not published a score yet.
+> `Amazon Ergo 1.0` is Bedrock-only, text-only, and always-thinking; the Bedrock API key is a Bearer token, and the model ID must be an inference profile (`global.amazon.ergo-1.0` / `us.amazon.ergo-1.0`). Endpoint wire-validated 2026-12-03; not yet VS Code-validated. See [docs/models/amazon-ergo.md](docs/models/amazon-ergo.md).
 > Plan access: GPT-6 Sol, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, Claude Opus 5.5, Claude Fable 5.2, Gemini 4 Argon, Gemini 4 Carbon, and Gemini 4 Neon need Pro+ or higher; GPT-6 Luna and Claude Sonnet 5.5 are available from Pro; Claude Haiku 5.5 is on every paid plan.
 > Claude Haiku 5.5 is priced by prompt length; the table shows its sub-100K rates.
 

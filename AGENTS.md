@@ -5,6 +5,7 @@
 This repository keeps durable validation records for custom language-model endpoint experiments. The current validated setups are:
 
 - **Kimi K3.1 Pro** (Moonshot, October 23, 2026) — always-thinking; runs through the local proxy `proxy/kimi-proxy.mjs`. See [docs/models/kimi.md](docs/models/kimi.md).
+- **Amazon Ergo 1.0** (Amazon Frontier Model Research, December 1, 2026) — `amazon.ergo-1.0` via Bedrock inference profiles; text-only; always-thinking; direct Bedrock OpenAI-compatible endpoint, no proxy. Documented in [docs/models/amazon-ergo.md](docs/models/amazon-ergo.md); endpoint wire-validated 2026-12-03, not yet verified in VS Code.
 - **GPT-6 Astra** (OpenAI, September 3, 2026) — native in GitHub Copilot. No custom-endpoint setup maintained here.
 - **GPT-6 Sol / GPT-6 Luna** (OpenAI, September 22, 2026) — `gpt-6-sol` and `gpt-6-luna`; GA in Copilot. No custom-endpoint setup maintained here.
 - **GPT-6.1 Sol** (OpenAI, September 29, 2026) — `gpt-6.1-sol`; GA in Copilot (not Pro). No custom-endpoint setup maintained here.
@@ -35,6 +36,7 @@ Treat the model records under `docs/models/` as the source of truth and this fil
 - [docs/models/minimax.md](docs/models/minimax.md) — full compatibility assessment for MiniMax M3.1 Flash (multimodal frontier coding model with 1M context).
 - [docs/models/glm.md](docs/models/glm.md) — full compatibility assessment for GLM 5.3 and GLM 5.3 Flash (Z.ai / Zhipu AI).
 - [docs/models/deepseek.md](docs/models/deepseek.md) — DeepSeek V4.1 Flash custom-endpoint setup (no proxy), API constraints, extension route, and model-ID override troubleshooting.
+- [docs/models/amazon-ergo.md](docs/models/amazon-ergo.md) — Amazon Ergo 1.0 custom-endpoint setup via Amazon Bedrock (inference profiles, Bedrock API key auth, quotas, benchmarks, and troubleshooting).
 - [proxy/kimi-proxy.mjs](proxy/kimi-proxy.mjs) is a small Node.js HTTP proxy that rewrites outbound chat-completions requests for Kimi K2-family models, preserves streaming, and writes redacted NDJSON summaries.
 - [proxy/qwen-proxy.mjs](proxy/qwen-proxy.mjs) is an optional proxy for Qwen 3.x models that dynamically suppresses thinking only when tool activity is detected — a `"tool"`-role message or a non-default `tool_choice`, not merely a `tools` array (reasoning visible in plain chat, suppressed in tool loops). Suppressed turns also drop `reasoning_effort` (DashScope 400s on that combination); plain-chat turns forward the picker's effort unchanged.
 - [lib/kimi-rewrite.mjs](lib/kimi-rewrite.mjs), [lib/qwen-rewrite.mjs](lib/qwen-rewrite.mjs), and [lib/mimo-rewrite.mjs](lib/mimo-rewrite.mjs) hold the provider rewrites that the proxies and their tests import; [lib/rewrite-summary.mjs](lib/rewrite-summary.mjs) holds the shared NDJSON summary shape and tool-activity detection.
@@ -181,6 +183,18 @@ When using the proxy, update VS Code config to point all MiMo V2.6 model URLs to
 - Endpoint: `https://api.deepseek.com/v1/chat/completions`. Auth: `Authorization: Bearer $DEEPSEEK_API_KEY`.
 - Name the provider something other than `DeepSeek` so it does not hide behind the DeepSeek extension's picker group.
 - The full rationale, tested values, and evidence live in [docs/models/deepseek.md](docs/models/deepseek.md); do not duplicate that record here.
+
+### Amazon Ergo 1.0 (Amazon Bedrock)
+
+- Direct VS Code → Bedrock works without a proxy through Bedrock's OpenAI-compatible Chat Completions endpoint (`https://bedrock-runtime.{region}.amazonaws.com/openai/v1/chat/completions`). Endpoint wire-validated 2026-12-03 from `ap-southeast-1`; **not yet validated in the VS Code UI**.
+- Use an inference-profile ID: `global.amazon.ergo-1.0` (any supported commercial Region) or `us.amazon.ergo-1.0` (US Regions only). The base ID `amazon.ergo-1.0` and in-Region inference both return 400.
+- Auth is a **Bedrock API key** sent as `Authorization: Bearer …` (or SigV4). The key must be created in the same Region as the endpoint URL, and its IAM identity needs `bedrock:InvokeModel` / `bedrock:InvokeModelWithResponseStream` on both inference profiles plus the foundation-model ARN.
+- Ergo is **text-only** and **always-thinking**. `reasoning_effort` accepts `low` / `medium` / `high` / `xhigh` / `max`; `none` returns 400. Keep the output limit at or above 8,192 tokens or answers can come back empty.
+- Sampling: `temperature` `1.0`, `top_p` `0.99` (Hugging Face model card). Context 1,048,576; max output 131,072.
+- Bedrock counts the **requested** output limit against the per-model TPM quota on admission, so the setup guide uses `maxOutputTokens: 65536`; raise it only if your quota allows.
+- Client-side tool use is supported on Bedrock (AWS ships a tool-call sample). OpenRouter's listing for the same model claims tools and `response_format` are unsupported — use Bedrock for agent mode.
+- Pricing: $1.00 / $3.00 per 1M input/output and $0.03 cache read on the global profile; $1.10 / $3.30 / $0.033 on the US profile. Turbo mode (2,200 tok/s) is preview-only with pricing TBA.
+- The full rationale, tested values, and evidence live in [docs/models/amazon-ergo.md](docs/models/amazon-ergo.md); do not duplicate that record here.
 
 ## Validation Expectations
 
