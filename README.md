@@ -29,6 +29,7 @@ That's it. No code, no servers to manage (unless the model specifically needs th
 | **Qwen 4 Max**               | DashScope | **Yes (tools)**    | ✅     | [Manual setup](docs/models/qwen.md)                                                                                                        |
 | **Qwen 3.8 Max**             | DashScope | **Yes (tools)**    | ✅     | [Manual setup](docs/models/qwen.md)                                                                                                        |
 | **MiniMax M3.1 Flash**       | MiniMax   | No                 | ✅     | [Manual setup](docs/models/minimax.md)                                                                                                     |
+| **GLM 5.4**                  | Z.ai      | No                 | ✅     | [Manual setup](docs/models/glm.md)                                                                                                         |
 | **GLM 5.3 Flash**            | Z.ai      | No                 | ✅     | [Manual setup](docs/models/glm.md)                                                                                                         |
 | **GLM 5.3**                  | Z.ai      | No                 | ❌     | [Manual setup](docs/models/glm.md)                                                                                                         |
 | **DeepSeek V4.1 Flash 1017** | DeepSeek  | No                 | ✅     | [Manual setup](docs/models/deepseek.md) / [Extension](https://marketplace.visualstudio.com/items?itemName=Vizards.deepseek-v4-for-copilot) |
@@ -171,8 +172,10 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0/v5.0.1**
 | **GPT-6.2 Astra**            | OpenAI    | **~$0.1288**          | **62.1**           | ~$8.00       | ✅     | 1M             |
 | **GPT-6 Astra**              | OpenAI    | **~$0.1757**          | **56.9**           | ~$10.00      | ✅     | 1M             |
 | **Claude Fable 5.1**         | Anthropic | **~$0.2012**          | **49.7**           | ~$10.00      | ✅     | 1M             |
+| **GLM 5.4**                  | Z.ai      | —                     | —                  | ~$1.14       | ✅     | 1M             |
 
 > `MiMo V2.6 Pro UltraSpeed` uses the MiMo V2.6 Pro score (same quality, lower latency).
+> `GLM 5.4` launched for pay-as-you-go API on December 2, 2026 at the same token rates as GLM 5.3; it is listed at the bottom because Artificial Analysis has not published a score yet.
 > Plan access: GPT-6 Sol, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, Claude Opus 5.5, Claude Fable 5.2, Gemini 4 Argon, Gemini 4 Carbon, and Gemini 4 Neon need Pro+ or higher; GPT-6 Luna and Claude Sonnet 5.5 are available from Pro; Claude Haiku 5.5 is on every paid plan.
 > Claude Haiku 5.5 is priced by prompt length; the table shows its sub-100K rates.
 

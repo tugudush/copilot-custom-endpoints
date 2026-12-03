@@ -20,9 +20,9 @@
 | ---------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Recommendation   | **Direct — no proxy needed** (chat + tool loops live-validated 2026-11-13)                                         |
 | Billing          | **Pay-as-You-Go** (PaaS API) — Coding Plan subscription exists but is **not usable** from VS Code custom endpoints |
-| Vision           | ✅ Yes (`glm-5.3-flash`)                                                                                           |
-| Tool calling     | ✅ Yes (native multimodal tool use on `glm-5.3-flash`)                                                             |
-| Context          | 1M (`glm-5.3-flash` / `glm-5.3` / `glm-5.2` Solid Lossless Context)                                                |
+| Vision           | ✅ Yes (`glm-5.4`, `glm-5.3-flash`)                                                                                |
+| Tool calling     | ✅ Yes (native multimodal tool use on `glm-5.4` / `glm-5.3-flash`)                                                 |
+| Context          | 1M (`glm-5.4` / `glm-5.3-flash` / `glm-5.3` / `glm-5.2` Solid Lossless Context)                                    |
 | Max output       | 131072                                                                                                             |
 | Supported config | `modelOptions` for sampling + `supportsReasoningEffort` + `reasoningEffortFormat: "chat-completions"`              |
 | Endpoint (intl)  | `https://api.z.ai/api/paas/v4/chat/completions`                                                                    |
@@ -31,12 +31,13 @@
 
 ### Models
 
-| Model           | Vision | Context | Max output | Notes                                                                                                                                                                                   |
-| --------------- | ------ | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `glm-5.3-flash` | ✅     | 1M      | 131072     | **New multimodal Flash** (Aug 26) — 320B/18B hybrid sparse+linear attention; AA **57.5**; always-thinking, `reasoning_effort` `low`/`high`/`max` (default `max`) ($0.15 / $0.50 per 1M) |
-| `glm-5.3`       | ❌     | 1M      | 131072     | **New flagship** — ~50% coding gain over 5.2 on Z.ai Code Bench; always-thinking, `reasoning_effort` `low`/`high`/`max` (default `max`) ($1.40 / $4.40 per 1M)                          |
-| `glm-5.2`       | ❌     | 1M      | 131072     | Previous flagship — "Opus-level" long-context engineering & agentic coding; thinking `enabled` ($1.40 / $4.40 per 1M)                                                                   |
-| `glm-5.1`       | ❌     | 200K    | 131072     | Previous flagship — long-horizon / 8h autonomous work; thinking `enabled` ($1.40 / $4.40 per 1M)                                                                                        |
+| Model           | Vision | Context | Max output | Notes                                                                                                                                                                                                                               |
+| --------------- | ------ | ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `glm-5.4`       | ✅     | 1M      | 131072     | **New Loop Transformer flagship** (API Dec 2) — native multimodal (`Video / Image / Text / File`); always-thinking, `reasoning_effort` `low`/`high`/`max` (default `max`); not yet live-validated in VS Code ($1.40 / $4.40 per 1M) |
+| `glm-5.3-flash` | ✅     | 1M      | 131072     | **Multimodal Flash** (Aug 26) — 320B/18B hybrid sparse+linear attention; AA **57.5**; always-thinking, `reasoning_effort` `low`/`high`/`max` (default `max`) ($0.15 / $0.50 per 1M)                                                 |
+| `glm-5.3`       | ❌     | 1M      | 131072     | **New flagship** — ~50% coding gain over 5.2 on Z.ai Code Bench; always-thinking, `reasoning_effort` `low`/`high`/`max` (default `max`) ($1.40 / $4.40 per 1M)                                                                      |
+| `glm-5.2`       | ❌     | 1M      | 131072     | Previous flagship — "Opus-level" long-context engineering & agentic coding; thinking `enabled` ($1.40 / $4.40 per 1M)                                                                                                               |
+| `glm-5.1`       | ❌     | 200K    | 131072     | Previous flagship — long-horizon / 8h autonomous work; thinking `enabled` ($1.40 / $4.40 per 1M)                                                                                                                                    |
 
 > Other GLM models (`glm-5`, `glm-5-turbo`, `glm-4.5-air`, etc.) are callable on the same endpoint but are intentionally **not** added to the default `chatLanguageModels.json` block below. Add them in the same shape if you need them. Note: `glm-4.6v-flashx` was previously in the default block but has been **removed** because live testing showed it is not reliable for tool calling.
 
@@ -66,6 +67,20 @@
   "apiKey": "${input:glmApiKey}",
   "apiType": "chat-completions",
   "models": [
+    {
+      "id": "glm-5.4",
+      "name": "GLM 5.4",
+      "url": "https://api.z.ai/api/paas/v4/chat/completions",
+      "toolCalling": true,
+      "vision": true,
+      "streaming": true,
+      "maxInputTokens": 917504,
+      "maxOutputTokens": 131072,
+      "modelOptions": { "temperature": 1, "top_p": 0.95 },
+      "supportsReasoningEffort": ["low", "high", "max"],
+      "reasoningEffortFormat": "chat-completions",
+      "thinking": true
+    },
     {
       "id": "glm-5.3-flash",
       "name": "GLM 5.3 Flash",
@@ -122,8 +137,8 @@
 - **Sampling:** recommended `temperature: 1`, `top_p: 0.95` in `modelOptions`. Z.ai's `temperature` is **hard-capped at `1.0` server-side** — sending `> 1.0` will reject with a 400. On VS Code 1.146 `requestBody` is dropped, so `do_sample` and other provider keys cannot be sent from this file.
 - **`tool_choice` only supports `auto`** — don't override it (VS Code's default is `auto`).
 - **`clear_thinking` defaults to `true` server-side**, which strips historical `reasoning_content` from prior turns before sending to the model. This is what makes multi-turn tool loops stable. It cannot be changed from `chatLanguageModels.json` on 1.146 (`requestBody` is dropped) — leave it at the server default. Note: Z.ai's GLM-5.3-Flash docs recommend `thinking.clear_thinking: false` for clients that **do** preserve `reasoning_content` — e.g. Claude Code / agent SDKs — not for the VS Code custom-endpoint path.
-- **GLM 5.3 and GLM 5.3 Flash are always-thinking** — `thinking.type` only supports `enabled`; disabling reasoning is **not supported**, and the provider thinks by default, so the dropped `requestBody.thinking` key changes nothing. `reasoning_effort` accepts `low`, `high`, or `max` (default `max`; `max` recommended for coding) and is exposed through the model picker via `supportsReasoningEffort`.
-- **Vision** is supported on `glm-5.3-flash` (native multimodal — the first in the GLM-5 series; text + image input, text output). `glm-5.3`, `glm-5.2` and `glm-5.1` are text-only. For turnkey VS Code video understanding, see [**Video Context MCP**](https://www.videocontextmcp.com/). **Validated 2026-08-28 on `glm-5.3-flash`:** both vision surfaces work through the custom endpoint — chat image attachments (base64 `image_url`) and the `view_image` tool on workspace files. Fine-grained text, layout, and image content were read correctly in both tests.
+- **GLM 5.4, GLM 5.3, and GLM 5.3 Flash are always-thinking** — `thinking.type` only supports `enabled`; disabling reasoning is **not supported**, and the provider thinks by default, so the dropped `requestBody.thinking` key changes nothing. `reasoning_effort` accepts `low`, `high`, or `max` (default `max`; `max` recommended for coding) and is exposed through the model picker via `supportsReasoningEffort`.
+- **Vision** is supported on `glm-5.4` (multimodal flagship: text, image, video, and file input per Z.ai's docs) and `glm-5.3-flash` (native multimodal — text + image input, text output). `glm-5.3`, `glm-5.2` and `glm-5.1` are text-only. For turnkey VS Code video understanding, see [**Video Context MCP**](https://www.videocontextmcp.com/). **Validated 2026-08-28 on `glm-5.3-flash`:** both vision surfaces work through the custom endpoint — chat image attachments (base64 `image_url`) and the `view_image` tool on workspace files. Fine-grained text, layout, and image content were read correctly in both tests. (`glm-5.4` has not yet been live-validated in VS Code.)
 - **Context caching** is automatic — `usage.prompt_tokens_details.cached_tokens` reports cache hits; cache writes are currently free. Cache reads for `glm-5.3-flash` are $0.03/M (list; $0.015/M during the launch promo).
 
 ## Troubleshooting
@@ -145,6 +160,6 @@
 
 All prices are **USD per 1M tokens** (cache miss) on the Z.ai international platform. Per-model input/output rates are listed in the `Cost` column of the [Models](#models) table above.
 
-> **Cache writes** are currently **Limited-time Free** for all models. Cached-input pricing is roughly 18–20% of the input price (e.g. `$1.40` input → `$0.26` cached for `glm-5.3` / `glm-5.2` / `glm-5.1`; `$0.15` → `$0.03` for `glm-5.3-flash`).
+> **Cache writes** are currently **Limited-time Free** for all models. Cached-input pricing is roughly 18–20% of the input price (e.g. `$1.40` input → `$0.26` cached for `glm-5.4` / `glm-5.3` / `glm-5.2` / `glm-5.1`; `$0.15` → `$0.03` for `glm-5.3-flash`).
 >
 > **GLM 5.3 Flash** launched **August 26, 2026** at **$0.15 / $0.03 / $0.50** per 1M (input / cached / output) — currently **50% off** (effective **$0.075 / $0.015 / $0.25**) through **September 9, 2026** (24:00 UTC+8). China platform (`bigmodel.cn`) prices in CNY; see the [China pricing page](https://bigmodel.cn/pricing). For the cross-provider comparison, see [docs/pricing.md](../pricing.md).

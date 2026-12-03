@@ -136,6 +136,20 @@ Here's a complete, real-world `chatLanguageModels.json` that combines **the `cus
     "apiType": "chat-completions",
     "models": [
       {
+        "id": "glm-5.4",
+        "name": "GLM 5.4",
+        "url": "https://api.z.ai/api/paas/v4/chat/completions",
+        "toolCalling": true,
+        "vision": true,
+        "streaming": true,
+        "maxInputTokens": 917504,
+        "maxOutputTokens": 131072,
+        "modelOptions": { "temperature": 1, "top_p": 0.95 },
+        "supportsReasoningEffort": ["low", "high", "max"],
+        "reasoningEffortFormat": "chat-completions",
+        "thinking": true
+      },
+      {
         "id": "glm-5.3-flash",
         "name": "GLM 5.3 Flash",
         "url": "https://api.z.ai/api/paas/v4/chat/completions",
@@ -194,15 +208,15 @@ Here's a complete, real-world `chatLanguageModels.json` that combines **the `cus
 
 > **Context limits follow one rule:** VS Code treats `maxInputTokens + maxOutputTokens` as the model's total context window, and the sum must not exceed the provider's advertised window. Every entry above therefore declares `maxInputTokens = window − maxOutputTokens`:
 >
-> | Model                      | Window (provider) | `maxOutputTokens` | `maxInputTokens` |
-> | -------------------------- | ----------------- | ----------------- | ---------------- |
-> | `qwen3.8-max`              | 1,000,000         | 131,072           | 868,928          |
-> | `qwen4-max`                | 1,000,000         | 131,072           | 868,928          |
-> | `kimi-k3.1-pro`            | 1,048,576         | 131,072           | 917,504          |
-> | `mimo-v2.6-*`              | 1,048,576         | 131,072           | 917,504          |
-> | `MiniMax-M3.1-Flash`       | 1,000,000         | 131,072           | 868,928          |
-> | `glm-5.3`, `glm-5.3-flash` | 1,048,576         | 131,072           | 917,504          |
-> | `deepseek-flash`           | 1,048,576         | 131,072           | 917,504          |
+> | Model                                 | Window (provider) | `maxOutputTokens` | `maxInputTokens` |
+> | ------------------------------------- | ----------------- | ----------------- | ---------------- |
+> | `qwen3.8-max`                         | 1,000,000         | 131,072           | 868,928          |
+> | `qwen4-max`                           | 1,000,000         | 131,072           | 868,928          |
+> | `kimi-k3.1-pro`                       | 1,048,576         | 131,072           | 917,504          |
+> | `mimo-v2.6-*`                         | 1,048,576         | 131,072           | 917,504          |
+> | `MiniMax-M3.1-Flash`                  | 1,000,000         | 131,072           | 868,928          |
+> | `glm-5.4`, `glm-5.3`, `glm-5.3-flash` | 1,048,576         | 131,072           | 917,504          |
+> | `deepseek-flash`                      | 1,048,576         | 131,072           | 917,504          |
 >
 > Trade-off: a smaller `maxInputTokens` makes VS Code compact the conversation slightly earlier than the provider's raw input cap (for example 868,928 instead of DashScope's 991,000-token input maximum), which is the safe side of the constraint. Alternatively set `contextWindow` to the provider's window and let VS Code derive `maxInputTokens = contextWindow − maxOutputTokens`. Sources and derivation: [harness research § 4](research/vscode-1.146-copilot-harness.md#4-utility-models-and-context-limits).
 
@@ -212,7 +226,7 @@ If you only need one provider, jump straight to its setup guide:
 - [Qwen 3.8 Max / Qwen 4 Max](models/qwen.md)
 - [Xiaomi MiMo (V2.6 Pro / Flash / Pro UltraSpeed)](models/mimo.md)
 - [MiniMax M3.1 Flash](models/minimax.md)
-- [GLM (5.3 Flash / 5.3 / 5.2 / 5.1)](models/glm.md)
+- [GLM (5.4 / 5.3 Flash / 5.3 / 5.2 / 5.1)](models/glm.md)
 - [DeepSeek V4.1 Flash](models/deepseek.md)
 
 > **DeepSeek V4.1 Flash** is also available as the [DeepSeek for Copilot Chat extension](https://marketplace.visualstudio.com/items?itemName=Vizards.deepseek-v4-for-copilot). That route appears in `chatLanguageModels.json` as `vendor: "deepseek"` (not `customendpoint`) and is configured via the extension's settings block; the block above is the plain custom-endpoint route. Name the provider `DeepSeek API` rather than `DeepSeek` when the extension is installed, otherwise the custom endpoint hides behind the extension's picker group.
