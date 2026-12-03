@@ -172,7 +172,7 @@ A `403 AccessDeniedException` means the IAM policy is missing; `403 Unrecognized
 - **Sampling:** the Hugging Face model card recommends `temperature: 1.0` and `top_p: 0.99`. Those are the values in the config above.
 - **Tools:** the Bedrock model card lists **client-side tool use** as supported and the AWS sample shows a full tool-call round trip. OpenRouter's listing for the same model claims tools are unsupported — that is an OpenRouter passthrough limitation, not a Bedrock one. Prefer Bedrock for agent mode.
 - **Structured outputs, prompt caching, and summarized reasoning** are supported on Bedrock. Implicit and explicit prompt caching both work; cached input is $0.03/M. In our 2026-12-03 streaming test, deltas carried only `content`/`role`/`refusal`; reasoning tokens appeared only in `usage.completion_tokens_details.reasoning_tokens`, so VS Code will not show a separate thinking block.
-- **No vision.** Text in, text out. Screenshots and diagrams are not accepted in this release.
+- **No vision — confirmed live.** Text in, text out. A request with an `image_url` content part (a 411-byte PNG) returns `400 {"error":{"message":"Model does not support Image modality","type":"invalid_request_error","code":"validation_error"}}`. Screenshots and diagrams are not accepted in this release.
 - **No `/models` endpoint.** `bedrock-runtime` does not implement OpenAI's `GET /models`. This does not affect a static `chatLanguageModels.json` entry, but tooling that lists models against the base URL will get `404 UnknownOperationException`.
 - **Quota admission:** Bedrock reserves the requested output limit against the per-model TPM quota. If you see `429 ThrottlingException`, lower `maxOutputTokens`, retry later, or request a quota increase.
 - **Zero data retention / zero operator access** on Bedrock. Prompts and outputs are not stored and are not used for training.
@@ -474,6 +474,7 @@ Region `ap-southeast-1`, long-term Bedrock API key, model `global.amazon.ergo-1.
 | Reasoning field    | Deltas carried only `content` / `role` / `refusal`; reasoning tokens only in `usage`               |
 | Auth               | `Authorization: Bearer <Bedrock API key>`                                                          |
 | Quota              | No throttling with 8,192 requested output tokens                                                   |
+| Vision             | `400 validation_error: Model does not support Image modality` on an `image_url` content part       |
 
 Not yet validated: VS Code model picker, a full tool loop, long-context requests, and prompt caching.
 
