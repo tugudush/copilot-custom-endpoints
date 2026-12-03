@@ -203,6 +203,29 @@ A `403 AccessDeniedException` means the IAM policy is missing; `403 Unrecognized
 
 **Read it carefully.** Ergo leads Amazon's three internal tests and FrontierSWE v2, and it edges Claude Opus 5.5 and GPT-6 Astra on two of twelve benchmarks (DeepSWE and AutomationBench-AA). It trails the closed frontier models badly on long-horizon work — Ultra Long Horizon 20.5 vs 44.9–72.6, FrontierSWE v2 31.5 vs 62.3–69.9, ProgramBench 23.5 vs 54.8–68.8. Amazon's own model card says first-attempt accuracy trails the strongest closed models and recommends letting the agent test and verify its own changes.
 
+> **DeepSeek and Qwen are not in this table.** Amazon's launch comparison covers only Kimi K3.1 Pro, GLM 5.3, Mistral Large 4, Muse Spark Open, Beam, Inkling 2 Small, and Nemotron 3 Ultra. Neither DeepSeek nor Qwen has published FMR-Bench, FrontierSWE v2, DeepSWE, ProgramBench, or FrontierML results, so there are no vendor-comparable cells to add — see the independent comparison below instead.
+
+### Ergo vs DeepSeek and Qwen (independent)
+
+Artificial Analysis runs all three on the same harness, so these cells are comparable — but at different effort tiers: Ergo at its fixed default, DeepSeek V4.1 Flash **1017** at **Max**, Qwen 4 Max at **xhigh**.
+
+| Benchmark (AA v5.0.2)      | Ergo 1.0  | DeepSeek V4.1 Flash 1017 | Qwen 4 Max |
+| -------------------------- | --------- | ------------------------ | ---------- |
+| AA Intelligence Index      | 38        | 32                       | **43**     |
+| AA-Briefcase v1.1 (Elo)    | 1633      | 1570                     | **1685**   |
+| AA-Omniscience v1.1        | 34.0%     | 39.6%                    | **43.7%**  |
+| AutomationBench-AA         | 69.0%     | 66.6%                    | **72.6%**  |
+| HLE-Diamond                | 20.5%     | 25.3%                    | **44.9%**  |
+| GDP.pdf                    | 16.2%     | 17.2%                    | **26.2%**  |
+| Terminal-Bench 4.1         | **49.0%** | 32.3%                    | 47.5%      |
+| Terminal-Bench-Science 0.1 | 19.5%     | 12.9%                    | **23.3%**  |
+| FrontierCode-AA 2.0        | **28.8%** | 28.2%                    | 26.5%      |
+| CritPt v2 (Hard Subset)    | 38.0%     | 25.0%                    | **43.0%**  |
+
+**1017 is the current DeepSeek build.** Released October 17, 2026, it replaced the September 10 launch weights and is what the `deepseek-flash` API name serves. AA also scores it at `high` effort (Index 29) and non-reasoning (19); the cells above are `max`.
+
+**Read it this way.** Qwen 4 Max leads Ergo on eight of ten rows, and by wide margins on HLE-Diamond (44.9% vs 20.5%) and GDP.pdf (26.2% vs 16.2%), so it is the stronger general-reasoning model. Ergo leads only on **Terminal-Bench 4.1** (49.0% vs 47.5%) and **FrontierCode-AA 2.0** (28.8% vs 26.5%). DeepSeek 1017 edges Ergo on three knowledge-heavy rows (HLE-Diamond, GDP.pdf, Omniscience) but trails it on every agentic-coding row except the near-tie on FrontierCode. Ergo's case remains speed and cost per task, not raw benchmark position.
+
 ### Artificial Analysis (independent)
 
 | Metric                           | Value                                     |
@@ -239,6 +262,206 @@ On-demand Bedrock rates, USD per 1M tokens:
 - **Reasoning tokens are output tokens.** Ergo always thinks, so simple prompts cost more than the token counts suggest.
 - Amazon's own task-level comparison: **$1.41 per AI SWE task** vs **$1.58 for Kimi K3.1 Pro**, at 14.3 minutes vs 21.7 minutes.
 - Repo session model (500K input + 100K output): `0.5 × $1.00 + 0.1 × $3.00 = $0.80` per session; cost per intelligence point `$0.80 ÷ 38 ≈ $0.0211`.
+- See [Monitor cost and usage](#monitor-cost-and-usage) for where to read actual spend, and [Alert on spend](#4-alert-on-spend) for the $10 budget and billing alarm.
+
+## Monitor cost and usage
+
+Ergo bills through Bedrock, so there is no per-model cost page in the Bedrock console. Use these three surfaces, cheapest first.
+
+### 1. Per-request `usage` in the response
+
+Every Ergo response returns token counts. Reasoning tokens are **inside** `completion_tokens`:
+
+```json
+{
+  "prompt_tokens": 73,
+  "completion_tokens": 36,
+  "completion_tokens_details": { "reasoning_tokens": 32 },
+  "total_tokens": 109,
+  "prompt_tokens_details": { "cached_tokens": 0, "cache_write_tokens": 0 }
+}
+```
+
+Multiply by the rates above. This request cost `73 × $1.00/1M + 36 × $3.00/1M ≈ $0.00018`. Fast, but it is **not** a running bill — VS Code discards it after the turn.
+
+### 2. CloudWatch — near-real-time token totals
+
+**CloudWatch → Metrics → All metrics → AWS/Bedrock**, filter `ModelId = global.amazon.ergo-1.0`. Ergo publishes:
+
+| Metric                      | Maps to Bedrock price       |
+| --------------------------- | --------------------------- |
+| `InputTokenCount`           | Input                       |
+| `OutputTokenCount`          | Output (includes reasoning) |
+| `CacheReadInputTokenCount`  | Cache read                  |
+| `CacheWriteInputTokenCount` | Cache write                 |
+| `Invocations`               | Request count               |
+
+To read totals instead of a line chart, open the **Source** tab (or use this URL shape) with `view: "singleValue"`, `stat: "Sum"`, and `period: 86400`:
+
+```text
+https://<region>.console.aws.amazon.com/cloudwatch/home?region=<region>#metricsV2:graph=~(view~'singleValue~stacked~false~metrics~(~(~'AWS*2fBedrock~'InputTokenCount~'ModelId~'global.amazon.ergo-1.0~(id~'m1~stat~'Sum~period~86400)))~region~'<region>~start~'-PT24H~end~'P0D)
+```
+
+Then compute cost:
+
+```text
+cost ≈ Input/1M × $1.00 + Output/1M × $3.00
+     + CacheRead/1M × $0.03 + CacheWrite/1M × $1.25
+```
+
+CloudWatch values are rounded in the `singleValue` view, so treat the result as an estimate. Metrics appear within a few minutes; billing appears the next day.
+
+### 3. Cost Explorer — actual billed dollars
+
+**Billing and Cost Management → Cost Explorer**, then:
+
+1. Set the date range to **Month to date** (or last 7 days).
+2. **Group by → Service**, and confirm **Amazon Bedrock** appears.
+3. Switch **Group by → Usage type** to split input, output, cache-read, and cache-write line items.
+
+> **Cost Explorer lags about 24 hours.** A brand-new account can show `No services` when you filter for Bedrock on the same day you first used it — the service list only contains services with posted cost. Wait a day and re-check.
+
+For per-request attribution (which call, which IAM principal, which token type), enable **Bedrock model invocation logging** to S3 or CloudWatch Logs; CloudWatch metrics and Cost Explorer are aggregates only. The detailed route is **AWS Data Exports (CUR 2.0)**, whose Bedrock usage types look like `USE1-<model>-input-tokens`, `-output-tokens`, `-cache-read-input-token-count`, and `-cache-write-input-token-count`.
+
+### Measured example (2026-12-03)
+
+Eleven Ergo calls in one day, `ap-southeast-1`, global cross-Region profile:
+
+| Metric                      | Value (24h) | Rate     | Cost        |
+| --------------------------- | ----------- | -------- | ----------- |
+| `InputTokenCount`           | 259         | $1.00/1M | $0.0003     |
+| `OutputTokenCount`          | 2.68 K      | $3.00/1M | $0.0080     |
+| `CacheReadInputTokenCount`  | 1.67 M      | $0.03/1M | $0.0501     |
+| `CacheWriteInputTokenCount` | 239 K       | $1.25/1M | $0.2988     |
+| `Invocations`               | 11          | —        | —           |
+| **Total**                   |             |          | **≈ $0.36** |
+
+**Cache writes dominated (62% of cost), not output tokens.** VS Code sends a large system prompt plus up to 128 tool definitions, and Bedrock re-writes that prefix to the prompt cache whenever the context shifts. Cache read is cheap ($0.03/M), so caching is still net positive — but reducing context churn per turn saves more than shortening answers.
+
+### 4. Alert on spend
+
+Two mechanisms, and they differ in what they can scope:
+
+|         | AWS Budgets                  | CloudWatch billing alarm |
+| ------- | ---------------------------- | ------------------------ |
+| Scope   | Per service, tag, or account | **Account-wide only**    |
+| Trigger | Actual _and_ forecasted      | Actual only              |
+| Region  | Any                          | **`us-east-1` only**     |
+| Refresh | ~6–24 h                      | ~6 h                     |
+| Cost    | First 2 free, then billed    | Free                     |
+
+Both are **notifications only** — see [What these do not do](#what-these-do-not-do).
+
+#### 4.1 Prerequisite: enable billing alerts
+
+The `AWS/Billing` namespace stays empty until this is on, so do it first — the budget does not need it, the CloudWatch alarm does.
+
+1. **Billing and Cost Management** → **Billing preferences**.
+2. Under **Alert preferences**, choose **Edit**.
+3. Enable **CloudWatch billing alerts** (and optionally **AWS Free Tier alerts**), then **Update**.
+4. Leave **PDF invoices by email** as-is.
+
+> Already enabled on this account as of 2026-12-03. The page reports **CloudWatch billing alerts → Delivered** when it is on.
+
+#### 4.2 AWS Budget — step by step
+
+1. **Billing and Cost Management** → **Budgets** → **Create budget**.
+2. **Budget setup** → **Customize (advanced)**.
+   - The **Use a template (simplified)** path offers an **AI cost budget** covering Bedrock, Kiro, and Quick with a fixed 100% alert — but after creation you can change **only the amount**. Use advanced to control thresholds and recipients.
+3. **Budget types** → **Cost budget** → **Next**.
+4. **Set your budget**:
+
+   | Field                 | Value                        |
+   | --------------------- | ---------------------------- |
+   | Budget name           | `Amazon Bedrock monthly $10` |
+   | Period                | `Monthly`                    |
+   | Budget renewal type   | `Recurring budget`           |
+   | Start month           | current month                |
+   | Budgeting method      | `Fixed`                      |
+   | Enter budgeted amount | `10`                         |
+
+5. **Budget scope** → optionally **Filter specific AWS cost dimensions** → **Dimension: Service** → **Values: Amazon Bedrock**. Leave **All AWS services** if Bedrock is not yet listed (see the warning below).
+6. **Next** → **Configure alerts** → **Add an alert threshold** (up to 5):
+
+   | Field            | Alert #1     | Alert #2     |
+   | ---------------- | ------------ | ------------ |
+   | Threshold        | `100` %      | `100` %      |
+   | Trigger          | `Actual`     | `Forecasted` |
+   | Email recipients | your address | your address |
+
+   `Forecasted` warns while the month is still running; `Actual` confirms it happened. Add both.
+
+7. **Next** → **Attach actions** → skip (this is where enforcement lives — see below).
+8. **Next** → **Review** → **Create budget**.
+
+> **Bedrock may not be selectable as a service filter yet.** On a new account the Service dimension lists only services that already have posted cost, so filtering for `Bedrock` returns `No services found` until the first Bedrock charge posts — typically the next day. Until then scope the budget to **All AWS services**, then narrow it later via budget → **Edit** → **Scope**.
+
+> **Bedrock-only is not otherwise possible.** There is no Ergo-level cost dimension. `Product attribute - new` appears in the filter ("Only available with Amazon Bedrock") but its value list is empty until Bedrock cost posts. For per-model attribution use **model invocation logging** or **CUR 2.0**, not budgets.
+
+#### 4.3 CloudWatch billing alarm — step by step
+
+Region must be **US East (N. Virginia) `us-east-1`** — the billing metric does not exist in any other Region, even though your Bedrock traffic is in `ap-southeast-1`.
+
+1. Switch the console Region to **us-east-1**.
+2. **CloudWatch** → **Alarms** → **Create alarm**.
+3. **Data source: Metrics**, **Type: Classic** → **Select metric**.
+4. **Billing** → **Total Estimated Charge** → tick the single `USD / EstimatedCharges` row → **Select metric**.
+5. Confirm the metric panel:
+
+   | Field     | Value              |
+   | --------- | ------------------ |
+   | Namespace | `AWS/Billing`      |
+   | Metric    | `EstimatedCharges` |
+   | Currency  | `USD`              |
+   | Statistic | `Maximum`          |
+   | Period    | `6 hours`          |
+
+6. **Conditions** → **Threshold type: Static** → **Greater** → threshold `10` → **Next**.
+7. **Configure actions** → **Alarm state trigger: In alarm** → **Create new topic**:
+   - Topic name: `bedrock-billing-alerts`
+   - Email endpoints: your address
+   - **Create topic**
+8. **Next** → **Add alarm details** → name `Bedrock-EstimatedCharges-USD-10`, optional description → **Next**.
+9. **Preview and create** → **Create alarm**.
+
+A new alarm reports **Insufficient data** until the first billing datapoint arrives (~6 hours). That is expected, not a fault.
+
+> **Confirm the SNS subscription.** SNS does not deliver to an email endpoint until the recipient clicks the link AWS emails them. Until then the alarm fires but no message arrives. Check **SNS → Subscriptions** for `PendingConfirmation`.
+
+#### 4.4 Verify the setup
+
+| Check                        | Where                                | Expected                                           |
+| ---------------------------- | ------------------------------------ | -------------------------------------------------- |
+| Budget exists and is healthy | Budgets list                         | `OK` / `Healthy`, amount used `$0.00 of $10.00`    |
+| Alerts attached              | Budget → Alerts                      | 2 alerts, 100% actual + 100% forecasted            |
+| Budget email verified        | Budget → Email verification          | status not `Pending`                               |
+| SNS subscription confirmed   | SNS → Subscriptions                  | `Confirmed`, not `PendingConfirmation`             |
+| Alarm created                | CloudWatch → Alarms (us-east-1)      | `Bedrock-EstimatedCharges-USD-10`, actions enabled |
+| Billing metric exists        | CloudWatch → Metrics → `AWS/Billing` | `EstimatedCharges` with `Currency=USD`             |
+
+> **Budget recipients must verify.** Addresses added on or after **September 30, 2026** receive a verification email and get no alerts until they confirm. Resend from the budget's **Email verification** panel via **Send verifications**.
+
+#### What these do not do
+
+Neither mechanism **stops or throttles** spend. When $10 is crossed the endpoint keeps serving and billing continues — AWS has no hard spend cap for Bedrock. Billing data is also 6–24 hours behind, so any response is retrospective.
+
+If you want actual enforcement, **Budgets Actions** (step 7 above) can apply an **IAM deny policy** or **SCP** automatically or after manual approval:
+
+```json
+{ "Effect": "Deny", "Action": "bedrock:InvokeModel*", "Resource": "*" }
+```
+
+Target the IAM user behind the Bedrock API key. It genuinely cuts Ergo off — and everything else on Bedrock — until you remove the policy, so a false positive breaks the chat session mid-task. For a $10 exploratory budget, prefer alerts and use a deny policy at a much higher threshold with manual approval.
+
+Faster manual kill switches: delete the Bedrock API key (**Bedrock → API keys**), or remove `AmazonBedrockLimitedAccess` from the IAM user.
+
+#### Configured 2026-12-03
+
+| Resource | Name                              | Configuration                                                                                                                              |
+| -------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Budget   | `Amazon Bedrock monthly $10`      | $10/month, recurring, alerts at 100% **actual** and 100% **forecasted**, email `jerome2kph@gmail.com`                                      |
+| Alarm    | `Bedrock-EstimatedCharges-USD-10` | `EstimatedCharges` > 10 USD, Maximum, 6 h, SNS `bedrock-billing-alerts`                                                                    |
+| Scope    | —                                 | **Account-wide.** Bedrock had no posted cost on 2026-12-03, so the service filter was unavailable. Narrow the budget once Bedrock appears. |
 
 ## Validation log (2026-12-03)
 
