@@ -27,6 +27,7 @@ AA Intelligence Index values use the **v5.0–v5.0.2** scale; per-model measurem
 | **MiniMax M3.1 Flash**       | MiniMax   | **~$0.0047**          | **28.9**           | $0.15                         | $0.015                        | $0.60                         | ~$0.14       | 1M             |
 | **DeepSeek V4.1 Flash 1017** | DeepSeek  | **~$0.0084**          | **32**             | $0.30                         | $0.006                        | $1.20                         | ~$0.27       | 1M             |
 | **MiMo V2.6 Pro**            | Xiaomi    | **~$0.0102**          | **29.9**           | $0.435                        | $0.0036                       | $0.87                         | ~$0.30       | 1M             |
+| **MiniMax M4**               | MiniMax   | **~$0.0151**          | **47**             | $0.80                         | $0.05                         | $3.10                         | ~$0.71       | 1M             |
 | **GPT-6.1 Terra**            | OpenAI    | **~$0.0196**          | **51**             | $1.00                         | $0.05                         | $5.00                         | ~$1.00       | 1M             |
 | **Amazon Ergo 1.0**          | Amazon    | **~$0.0211**          | **38**             | $1.00                         | $0.03                         | $3.00                         | ~$0.80       | 1M             |
 | **Gemini 3.8 Flash**         | Google    | **~$0.0246**          | **30.5**           | $0.75                         | $0.075                        | $3.75                         | ~$0.75       | 1M             |
@@ -63,7 +64,7 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - **Gemini 4 Argon / Carbon:** introductory rates through November 30, 2026, then double to $4 / $0.20 cache / $20 per 1M on December 1. Explicit caching is unsupported; output includes thinking tokens. Batch and Flex are half price; Priority is $3.60 / $18. Carbon spends more tokens per task than Argon at identical rates.
 > - **Gemini 4 Hydrogen:** flat rates across the full 1M window, unaffected by the December 1 step. Batch and Flex are half price ($0.75 / $3.75); Priority is $2.70 / $13.50; a free tier is available in AI Studio. Always thinks — token spend rises with the thinking level.
 > - **Gemini 4 Neon:** flat rates across the full 1M window with no December 1 step (50% above Carbon's intro rates, 25% below Carbon's December rates). Explicit caching is unsupported; implicit caching needs prompts of at least 4,096 tokens; Gemini API paid tier only, no free tier. Always thinks (`minimal` is rejected) — token spend rises with the thinking level.
-> - **Kimi K3.1 Pro and MiniMax M3.1 Flash:** both always think, so control cost with `reasoning_effort`. See [kimi.md](models/kimi.md) and [minimax.md](models/minimax.md).
+> - **Kimi K3.1 Pro, MiniMax M4 and MiniMax M3.1 Flash:** all always think, so control cost with `reasoning_effort`. M4's $0.71 session estimate uses 500K uncached input and 100K output tokens, and $0.71 ÷ 47 ≈ $0.0151; real reasoning-token usage varies. M4 is not yet VS Code-validated. See [kimi.md](models/kimi.md) and [minimax.md](models/minimax.md).
 > - **Amazon Ergo 1.0:** Bedrock global cross-Region rates; US cross-Region is $1.10 / $3.30 / $0.033 cache. Always thinks, so output spend includes reasoning; text-only. Endpoint wire-validated 2026-12-03; not yet VS Code-validated. See [amazon-ergo.md](models/amazon-ergo.md).
 > - **Muse Spark 1.3:** the day-one `muse-spark-1.3-contributor` SKU is excluded because Meta may train future models on its prompts and completions.
 > - **Qwen:** Qwen 3.8 Max pricing is tiered by input tokens per request (non-thinking rates shown); new Model Studio users get 1M input + 1M output free tokens per model for 90 days. Qwen 4 Max has a single rate set on Model Studio's international console, used here.
@@ -71,7 +72,7 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - Artificial Analysis measures several models as very verbose (Qwen 4 Max: 127M output tokens on its Intelligence Index run vs a 65.4M median), so real sessions can cost more than the modeled token counts.
 > - For typical Copilot chat usage (short-to-medium prompts), you'll almost always fall in the lowest pricing tier.
 
-> Prices last verified: December 3, 2026. Always check the official pages for the latest rates:
+> Prices last broadly verified: December 3, 2026; MiniMax M4 verified December 5, 2026. Always check the official pages for the latest rates:
 >
 > - [GitHub Copilot models & pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)
 > - [Amazon Bedrock Ergo pricing](https://aws.amazon.com/products/ergo/pricing/)
@@ -130,6 +131,8 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - [DeepSeek pricing](https://api-docs.deepseek.com/quick_start/pricing)
 > - [MiMo pricing](https://mimo.mi.com/docs/en-US/pricing)
 > - [MiniMax pricing](https://platform.minimax.io/docs/pricing/overview)
+> - [MiniMax M4 announcement](https://www.minimax.io/blog/m4)
+> - [Artificial Analysis MiniMax M4](https://artificialanalysis.ai/models/minimax-m4)
 > - [MiniMax M3.1 Flash announcement](https://www.minimax.io/blog/minimax-m31f)
 > - [MiniMax M3.1 Flash model docs](https://platform.minimax.io/docs/guides/text-generation)
 > - [Z.ai (GLM) pricing](https://docs.z.ai/guides/overview/pricing)

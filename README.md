@@ -28,6 +28,7 @@ That's it. No code, no servers to manage (unless the model specifically needs th
 | **MiMo V2.6 Pro UltraSpeed** | Xiaomi    | **Yes (tools)**    | ✅     | [Extension](https://marketplace.visualstudio.com/items?itemName=sdmapvstool.xiaomimimo-for-copilot) / [Manual setup](docs/models/mimo.md)  |
 | **Qwen 4 Max**               | DashScope | **Yes (tools)**    | ✅     | [Manual setup](docs/models/qwen.md)                                                                                                        |
 | **Qwen 3.8 Max**             | DashScope | **Yes (tools)**    | ✅     | [Manual setup](docs/models/qwen.md)                                                                                                        |
+| **MiniMax M4**               | MiniMax   | No (untested)      | ✅     | [Manual setup](docs/models/minimax.md)                                                                                                     |
 | **MiniMax M3.1 Flash**       | MiniMax   | No                 | ✅     | [Manual setup](docs/models/minimax.md)                                                                                                     |
 | **GLM 5.4**                  | Z.ai      | No                 | ✅     | [Manual setup](docs/models/glm.md)                                                                                                         |
 | **GLM 5.3 Flash**            | Z.ai      | No                 | ✅     | [Manual setup](docs/models/glm.md)                                                                                                         |
@@ -151,6 +152,7 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2
 | **MiniMax M3.1 Flash**       | MiniMax   | **~$0.0047**          | **28.9**           | ~$0.14       | ✅     | 1M             |
 | **DeepSeek V4.1 Flash 1017** | DeepSeek  | **~$0.0084**          | **32**             | ~$0.27       | ✅     | 1M             |
 | **MiMo V2.6 Pro**            | Xiaomi    | **~$0.0102**          | **29.9**           | ~$0.30       | ✅     | 1M             |
+| **MiniMax M4**               | MiniMax   | **~$0.0151**          | **47**             | ~$0.71       | ✅     | 1M             |
 | **GPT-6.1 Terra**            | OpenAI    | **~$0.0196**          | **51**             | ~$1.00       | ✅     | 1M             |
 | **Amazon Ergo 1.0**          | Amazon    | **~$0.0211**          | **38**             | ~$0.80       | ❌     | 1M             |
 | **Gemini 3.8 Flash**         | Google    | **~$0.0246**          | **30.5**           | ~$0.75       | ✅     | 1M             |
@@ -177,6 +179,7 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2
 | **Claude Fable 5.1**         | Anthropic | **~$0.2012**          | **49.7**           | ~$10.00      | ✅     | 1M             |
 
 > `MiMo V2.6 Pro UltraSpeed` uses the MiMo V2.6 Pro score (same quality, lower latency).
+> `MiniMax M4` uses Artificial Analysis' `max`-effort score (47); its direct VS Code setup is not yet validated. See [docs/models/minimax.md](docs/models/minimax.md).
 > `GLM 5.4` launched for pay-as-you-go API on December 2, 2026 at the same token rates as GLM 5.3; its score is Artificial Analysis' `max` reasoning result (42, read December 5, 2026).
 > `Amazon Ergo 1.0` is Bedrock-only, text-only, and always-thinking; the Bedrock API key is a Bearer token, and the model ID must be an inference profile (`global.amazon.ergo-1.0` / `us.amazon.ergo-1.0`). Endpoint wire-validated 2026-12-03; not yet VS Code-validated. See [docs/models/amazon-ergo.md](docs/models/amazon-ergo.md).
 > Plan access: GPT-6 Sol, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, Claude Opus 5.5, Claude Fable 5.2, Gemini 4 Argon, Gemini 4 Carbon, and Gemini 4 Neon need Pro+ or higher; GPT-6 Luna and Claude Sonnet 5.5 are available from Pro; Claude Haiku 5.5 is on every paid plan.

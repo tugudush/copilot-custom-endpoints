@@ -2,7 +2,7 @@
 
 ## Scope
 
-This repository keeps durable validation records for custom language-model endpoint experiments. The current validated setups are:
+This repository keeps durable validation records for custom language-model endpoint experiments. The current documented setups and their validation status are:
 
 - **Kimi K3.1 Pro** (Moonshot, October 23, 2026) — always-thinking; runs through the local proxy `proxy/kimi-proxy.mjs`. See [docs/models/kimi.md](docs/models/kimi.md).
 - **Amazon Ergo 1.0** (Amazon Frontier Model Research, December 1, 2026) — `amazon.ergo-1.0` via Bedrock inference profiles; text-only; always-thinking; direct Bedrock OpenAI-compatible endpoint, no proxy. Documented in [docs/models/amazon-ergo.md](docs/models/amazon-ergo.md); endpoint wire-validated 2026-12-03, not yet verified in VS Code.
@@ -19,6 +19,7 @@ This repository keeps durable validation records for custom language-model endpo
 - **DeepSeek V4.1 Flash** — `deepseek-flash`; direct custom endpoint (no proxy) wire-validated 2026-11-14, with the [DeepSeek for Copilot Chat](https://marketplace.visualstudio.com/items?itemName=Vizards.deepseek-v4-for-copilot) extension as the reasoning-visible alternative. See [docs/models/deepseek.md](docs/models/deepseek.md).
 - **Xiaomi MiMo V2.6 Pro / Flash / Pro UltraSpeed** — optional proxy `proxy/mimo-proxy.mjs`. See [docs/models/mimo.md](docs/models/mimo.md).
 - **MiniMax M3.1 Flash** (October 19, 2026) — `MiniMax-M3.1-Flash`; always-thinking; direct, no proxy. See [docs/models/minimax.md](docs/models/minimax.md).
+- **MiniMax M4** (December 3, 2026) — `MiniMax-M4`; always-thinking; direct OpenAI-compatible setup documented but not yet wire-tested or validated in VS Code. See [docs/models/minimax.md](docs/models/minimax.md).
 - **GLM 5.4** (Z.ai, pay-as-you-go API Dec 2, 2026) — `glm-5.4`; multimodal (text, image, video, file input); always-thinking; direct, no proxy. Documented in [docs/models/glm.md](docs/models/glm.md); not yet verified in VS Code.
 - **GLM 5.3** (Z.ai, August 18, 2026) — text-only; always-thinking; direct, no proxy. See [docs/models/glm.md](docs/models/glm.md).
 - **GLM 5.3 Flash** (Z.ai, August 26, 2026) — multimodal (text + image input); always-thinking; direct, no proxy. See [docs/models/glm.md](docs/models/glm.md).
@@ -33,7 +34,7 @@ Treat the model records under `docs/models/` as the source of truth and this fil
 - [docs/models/kimi.md](docs/models/kimi.md) — full compatibility assessment and setup guide for Kimi K3.1 Pro and K3.
 - [docs/models/qwen.md](docs/models/qwen.md) — full compatibility assessment for Qwen 3.8 Max and Qwen 4 Max, plus the optional proxy feature.
 - [docs/models/mimo.md](docs/models/mimo.md) — full compatibility assessment and V2.6 setup guide for Xiaomi MiMo.
-- [docs/models/minimax.md](docs/models/minimax.md) — full compatibility assessment for MiniMax M3.1 Flash (multimodal frontier coding model with 1M context).
+- [docs/models/minimax.md](docs/models/minimax.md) — compatibility assessment and setup for MiniMax M4 and M3.1 Flash (multimodal models with 1M context).
 - [docs/models/glm.md](docs/models/glm.md) — full compatibility assessment for GLM 5.3 and GLM 5.3 Flash (Z.ai / Zhipu AI).
 - [docs/models/deepseek.md](docs/models/deepseek.md) — DeepSeek V4.1 Flash custom-endpoint setup (no proxy), API constraints, extension route, and model-ID override troubleshooting.
 - [docs/models/amazon-ergo.md](docs/models/amazon-ergo.md) — Amazon Ergo 1.0 custom-endpoint setup via Amazon Bedrock (inference profiles, Bedrock API key auth, quotas, benchmarks, and troubleshooting).
@@ -141,9 +142,10 @@ When using the proxy, update VS Code config to point all MiMo V2.6 model URLs to
 - Endpoint: `https://api.xiaomimimo.com/v1/chat/completions` (pay-as-you-go). Token Plan uses `https://token-plan-cn.xiaomimimo.com/v1/chat/completions`.
 - Auth: `Authorization: Bearer $MIMO_API_KEY` header (standard).
 
-### MiniMax M3.1 Flash
+### MiniMax M4 / M3.1 Flash
 
 - Direct VS Code → MiniMax API works without a proxy for `MiniMax-M3.1-Flash`.
+- MiniMax documents `MiniMax-M4` on the same OpenAI-compatible endpoint, with image/video input and tool calling. The proposed direct setup, including tool-loop behavior when reasoning history is absent, remains untested in VS Code and by this repo.
 - **M3.1 Flash is always-thinking.** `thinking: { "type": "disabled" }` and `reasoning_effort: "none"` return HTTP 400 (`model "MiniMax-M3.1-Flash" requires adaptive thinking`, base_resp code 2013). Reduce latency with a lower `reasoning_effort` instead: `low` / `medium` / `high` / `xhigh` / `max` (server default `max`).
 - `reasoning_split` cannot be set to `false` on M3.1 Flash; thinking is always returned on `reasoning_content` and `content` holds only the final answer.
 - `temperature` / `top_p` are **ignored** (M3.1 Flash is fixed at `1` and `0.95`); keep the repo's standard `1` / `0.95` values so the JSON stays uniform, and never send `top_p` outside `(0, 1]`.
@@ -153,7 +155,7 @@ When using the proxy, update VS Code config to point all MiMo V2.6 model URLs to
 - Supported config on VS Code 1.146: `modelOptions` for sampling plus `supportsReasoningEffort` (`low` … `max`) with `reasoningEffortFormat: "chat-completions"`. `thinking`, `reasoning_split`, and `reasoning_effort` inside `requestBody` are **dropped** — provider defaults apply.
 - Endpoint (international): `https://api.minimax.io/v1/chat/completions`. China: `https://api.minimaxi.com/v1/chat/completions`.
 - Auth: `Authorization: Bearer $MINIMAX_API_KEY` header (standard).
-- Model IDs are case-sensitive: `MiniMax-M3.1-Flash` (capital M's, lowercase i).
+- Model IDs are case-sensitive: `MiniMax-M4` and `MiniMax-M3.1-Flash` (capital M's, lowercase i).
 - Rate limits: 200 RPM / 10M TPM.
 - The full rationale, tested values, and evidence live in [docs/models/minimax.md](docs/models/minimax.md); do not duplicate that record here.
 
