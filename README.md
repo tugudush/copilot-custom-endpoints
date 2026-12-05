@@ -154,6 +154,7 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2
 | **GPT-6.1 Terra**            | OpenAI    | **~$0.0196**          | **51**             | ~$1.00       | ✅     | 1M             |
 | **Amazon Ergo 1.0**          | Amazon    | **~$0.0211**          | **38**             | ~$0.80       | ❌     | 1M             |
 | **Gemini 3.8 Flash**         | Google    | **~$0.0246**          | **30.5**           | ~$0.75       | ✅     | 1M             |
+| **GLM 5.4**                  | Z.ai      | **~$0.0271**          | **42**             | ~$1.14       | ✅     | 1M             |
 | **Gemini 4 Hydrogen**        | Google    | **~$0.0278**          | **54**             | ~$1.50       | ✅     | 1M             |
 | **Qwen 4 Max**               | DashScope | **~$0.0279**          | **43**             | ~$1.20       | ✅     | 1M             |
 | **Muse Spark 1.3**           | Meta      | **~$0.0288**          | **36.4**           | ~$1.05       | ✅     | 1M             |
@@ -174,10 +175,9 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2
 | **GPT-6.2 Astra**            | OpenAI    | **~$0.1288**          | **62.1**           | ~$8.00       | ✅     | 1M             |
 | **GPT-6 Astra**              | OpenAI    | **~$0.1757**          | **56.9**           | ~$10.00      | ✅     | 1M             |
 | **Claude Fable 5.1**         | Anthropic | **~$0.2012**          | **49.7**           | ~$10.00      | ✅     | 1M             |
-| **GLM 5.4**                  | Z.ai      | —                     | —                  | ~$1.14       | ✅     | 1M             |
 
 > `MiMo V2.6 Pro UltraSpeed` uses the MiMo V2.6 Pro score (same quality, lower latency).
-> `GLM 5.4` launched for pay-as-you-go API on December 2, 2026 at the same token rates as GLM 5.3; it is listed at the bottom because Artificial Analysis has not published a score yet.
+> `GLM 5.4` launched for pay-as-you-go API on December 2, 2026 at the same token rates as GLM 5.3; its score is Artificial Analysis' `max` reasoning result (42, read December 5, 2026).
 > `Amazon Ergo 1.0` is Bedrock-only, text-only, and always-thinking; the Bedrock API key is a Bearer token, and the model ID must be an inference profile (`global.amazon.ergo-1.0` / `us.amazon.ergo-1.0`). Endpoint wire-validated 2026-12-03; not yet VS Code-validated. See [docs/models/amazon-ergo.md](docs/models/amazon-ergo.md).
 > Plan access: GPT-6 Sol, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, Claude Opus 5.5, Claude Fable 5.2, Gemini 4 Argon, Gemini 4 Carbon, and Gemini 4 Neon need Pro+ or higher; GPT-6 Luna and Claude Sonnet 5.5 are available from Pro; Claude Haiku 5.5 is on every paid plan.
 > Claude Haiku 5.5 is priced by prompt length; the table shows its sub-100K rates.
