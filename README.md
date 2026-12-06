@@ -179,6 +179,7 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2
 | **Claude Fable 5.1**         | Anthropic | **~$0.2012**          | **49.7**           | ~$10.00      | ✅     | 1M             |
 
 > `MiMo V2.6 Pro UltraSpeed` uses the MiMo V2.6 Pro score (same quality, lower latency).
+> `GPT-6.2 Sol` retains its $2 / $0.10 cached / $10 per 1M token rates and 57.3 AA score; Zapier's AutomationBench result is 41.2% at `high` effort. See [pricing](docs/pricing.md) and [benchmark provenance](docs/benchmarks.md#footnotes).
 > `MiniMax M4` uses Artificial Analysis' `max`-effort score (47); its direct VS Code setup is not yet validated. See [docs/models/minimax.md](docs/models/minimax.md).
 > `GLM 5.4` launched for pay-as-you-go API on December 2, 2026 at the same token rates as GLM 5.3; its score is Artificial Analysis' `max` reasoning result (42, read December 5, 2026).
 > `Amazon Ergo 1.0` is Bedrock-only, text-only, and always-thinking; the Bedrock API key is a Bearer token, and the model ID must be an inference profile (`global.amazon.ergo-1.0` / `us.amazon.ergo-1.0`). Endpoint wire-validated 2026-12-03; not yet VS Code-validated. See [docs/models/amazon-ergo.md](docs/models/amazon-ergo.md).

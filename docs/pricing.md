@@ -60,7 +60,8 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - **DeepSeek:** peak cache-miss rates shown; off-peak rates are half.
 > - **MiMo:** cache-miss rates shown; a Token Plan subscription with discounted rates is also available.
 > - **Anthropic:** cache reads and writes are billed separately. Haiku 5.5 is the only Claude model with prompt-length tiering (≤100K rates shown); Fast mode is $8 / $40 per 1M.
-> - **OpenAI:** GPT-6 Sol, GPT-6.1 Sol, and Luna bill cache writes at 1.25× input; requests over 272K input cost 2× input and cache rates with 1.5× output. GPT-6.2 Astra's cached input is 60% off GPT-6 Astra's.
+> - **OpenAI:** GPT-6 Sol, GPT-6.1 Sol, GPT-6.2 Sol, and Luna bill cache writes at 1.25× input; requests over 272K input cost 2× input and cache rates with 1.5× output. For GPT-6.2 Sol, that means $4 input / $0.20 cached input / $5 cache write / $15 output per 1M on long-context requests, versus $2 / $0.10 / $2.50 / $10 at the standard tier. The session estimate excludes cache writes and assumes each turn remains in the standard tier. GPT-6.2 Astra's cached input is 60% off GPT-6 Astra's.
+> - **GPT-6.2 Sol:** The existing pricing row is unchanged after checking [OpenAI](https://developers.openai.com/api/docs/models/gpt-6.2-sol) and [Copilot](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing) on December 6, 2026. Its 57.3 AA score is at `max` effort; Zapier's AutomationBench result is 41.2% at `high`. See [benchmark provenance](benchmarks.md#footnotes).
 > - **Gemini 4 Argon / Carbon:** introductory rates through November 30, 2026, then double to $4 / $0.20 cache / $20 per 1M on December 1. Explicit caching is unsupported; output includes thinking tokens. Batch and Flex are half price; Priority is $3.60 / $18. Carbon spends more tokens per task than Argon at identical rates.
 > - **Gemini 4 Hydrogen:** flat rates across the full 1M window, unaffected by the December 1 step. Batch and Flex are half price ($0.75 / $3.75); Priority is $2.70 / $13.50; a free tier is available in AI Studio. Always thinks — token spend rises with the thinking level.
 > - **Gemini 4 Neon:** flat rates across the full 1M window with no December 1 step (50% above Carbon's intro rates, 25% below Carbon's December rates). Explicit caching is unsupported; implicit caching needs prompts of at least 4,096 tokens; Gemini API paid tier only, no free tier. Always thinks (`minimal` is rejected) — token spend rises with the thinking level.
@@ -72,7 +73,7 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - Artificial Analysis measures several models as very verbose (Qwen 4 Max: 127M output tokens on its Intelligence Index run vs a 65.4M median), so real sessions can cost more than the modeled token counts.
 > - For typical Copilot chat usage (short-to-medium prompts), you'll almost always fall in the lowest pricing tier.
 
-> Prices last broadly verified: December 3, 2026; MiniMax M4 verified December 5, 2026. Always check the official pages for the latest rates:
+> Prices last broadly verified: December 3, 2026; MiniMax M4 verified December 5 and GPT-6.2 Sol verified December 6, 2026. Always check the official pages for the latest rates:
 >
 > - [GitHub Copilot models & pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)
 > - [Amazon Bedrock Ergo pricing](https://aws.amazon.com/products/ergo/pricing/)
@@ -81,6 +82,7 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - [Artificial Analysis Amazon Ergo](https://artificialanalysis.ai/models/amazon-ergo)
 > - [OpenAI pricing](https://openai.com/api/pricing/)
 > - [OpenAI GPT-6.2 Astra and Sol announcement](https://openai.com/index/introducing-gpt-6-2-astra-sol/)
+> - [OpenAI GPT-6.2 Sol API details](https://developers.openai.com/api/docs/models/gpt-6.2-sol)
 > - [GitHub Copilot GPT-6.2 Astra and Sol release](https://github.blog/changelog/2026-11-17-openais-gpt-6-2-astra-and-gpt-6-2-sol-now-available/)
 > - [OpenAI GPT-6 Sol and Luna announcement](https://openai.com/index/introducing-gpt-6-sol-and-luna/)
 > - [OpenAI GPT-6 Sol API details](https://developers.openai.com/api/docs/models/gpt-6-sol)
