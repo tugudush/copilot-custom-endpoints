@@ -174,16 +174,18 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2
 | **Claude Opus 5.5**          | Anthropic | **~$0.0685**          | **58.4**           | ~$4.00       | ✅     | 1M             |
 | **MiMo V2.6 Pro UltraSpeed** | Xiaomi    | **~$0.1018**          | **29.9**           | ~$3.05       | ✅     | 1M             |
 | **Claude Fable 5.2**         | Anthropic | **~$0.1231**          | **65**             | ~$8.00       | ✅     | 1M             |
+| **GPT-6.3 Astra**            | OpenAI    | **~$0.1250**          | **64**             | ~$8.00       | ✅     | 1M             |
 | **GPT-6.2 Astra**            | OpenAI    | **~$0.1288**          | **62.1**           | ~$8.00       | ✅     | 1M             |
 | **GPT-6 Astra**              | OpenAI    | **~$0.1757**          | **56.9**           | ~$10.00      | ✅     | 1M             |
 | **Claude Fable 5.1**         | Anthropic | **~$0.2012**          | **49.7**           | ~$10.00      | ✅     | 1M             |
 
 > `MiMo V2.6 Pro UltraSpeed` uses the MiMo V2.6 Pro score (same quality, lower latency).
+> `GPT-6.3 Astra` uses AA's `max`-effort score (64); its $8 / $0.40 cached / $40 per 1M token rates match GPT-6.2 Astra at the standard tier. See [pricing](docs/pricing.md) and [benchmark provenance](docs/benchmarks.md#footnotes).
 > `GPT-6.2 Sol` retains its $2 / $0.10 cached / $10 per 1M token rates and 57.3 AA score; Zapier's AutomationBench result is 41.2% at `high` effort. See [pricing](docs/pricing.md) and [benchmark provenance](docs/benchmarks.md#footnotes).
 > `MiniMax M4` uses Artificial Analysis' `max`-effort score (47); its direct VS Code setup is not yet validated. See [docs/models/minimax.md](docs/models/minimax.md).
 > `GLM 5.4` launched for pay-as-you-go API on December 2, 2026 at the same token rates as GLM 5.3; its score is Artificial Analysis' `max` reasoning result (42, read December 5, 2026).
 > `Amazon Ergo 1.0` is Bedrock-only, text-only, and always-thinking; the Bedrock API key is a Bearer token, and the model ID must be an inference profile (`global.amazon.ergo-1.0` / `us.amazon.ergo-1.0`). Endpoint wire-validated 2026-12-03; not yet VS Code-validated. See [docs/models/amazon-ergo.md](docs/models/amazon-ergo.md).
-> Plan access: GPT-6 Sol, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, Claude Opus 5.5, Claude Fable 5.2, Gemini 4 Argon, Gemini 4 Carbon, and Gemini 4 Neon need Pro+ or higher; GPT-6 Luna and Claude Sonnet 5.5 are available from Pro; Claude Haiku 5.5 is on every paid plan.
+> Plan access: GPT-6 Sol, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.3 Astra, Claude Opus 5.5, Claude Fable 5.2, Gemini 4 Argon, Gemini 4 Carbon, and Gemini 4 Neon need Pro+ or higher; GPT-6 Luna and Claude Sonnet 5.5 are available from Pro; Claude Haiku 5.5 is on every paid plan. GPT-6.3 Astra's rollout is gradual.
 > Claude Haiku 5.5 is priced by prompt length; the table shows its sub-100K rates.
 
 > Detailed pricing, benchmark provenance, and model-specific notes live in [docs/pricing.md](docs/pricing.md) and [docs/benchmarks.md](docs/benchmarks.md). This page stays focused on setup and model selection. For a copy-paste config containing **all providers at once**, see [docs/example-config.md](docs/example-config.md).
