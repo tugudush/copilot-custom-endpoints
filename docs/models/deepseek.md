@@ -1,30 +1,30 @@
 # DeepSeek V4.1 Flash — VS Code Custom Endpoint Setup Guide
 
-> **TL;DR — Recommended: Direct (no proxy).** DeepSeek works directly with VS Code's custom-endpoint provider — **no proxy needed**. The API is OpenAI Chat Completions compatible at `https://api.deepseek.com/v1/chat/completions`.
+> **TL;DR — Direct setup (no proxy).** DeepSeek's OpenAI-compatible Chat Completions endpoint is `https://api.deepseek.com/v1/chat/completions`. The `deepseek-flash` alias now serves **V4.1-Flash-1214**; existing configuration need not change, but this build's VS Code compatibility has not been revalidated.
 >
-> **Wire-validated 2026-11-14** against the live DeepSeek API by replaying the exact request shape VS Code 1.146 sends (the field and role union measured from this repo's own captures — `enable_thinking`, `max_completion_tokens`, `max_tokens`, `messages`, `model`, `n`, `reasoning_effort`, `stream`, `stream_options`, `temperature`, `thinking`, `tool_choice`, `tools`, `top_p`; roles `system` / `user` / `assistant` / `tool`). Every one of those shapes returned HTTP 200, including a streamed 128-tool agent loop with `tool_choice: "auto"` and a replayed `reasoning_content` tool follow-up. The picker/UI pass (SecretStorage key, model-picker refresh) was **not** repeated; see [harness research § 9](../../research/vscode-1.146-copilot-harness.md#9-phase-3-live-provider-validation-2026-11-13) for the setup steps that apply to every provider.
+> **Wire-validated 2026-11-14 on 1017**, not 1214, against the live DeepSeek API by replaying the request shapes VS Code 1.146 sends. These included a streamed 128-tool agent loop and a tool follow-up. The picker/UI pass was **not** repeated. DeepSeek now [documents](https://api-docs.deepseek.com/guides/thinking_mode/#tool-calls) reasoning-history replay as required with tools; behavior on 1214 remains unverified. See [harness research § 9](../research/vscode-1.146-copilot-harness.md#9-phase-3-live-provider-validation-2026-11-13) for general setup steps.
 >
 > **Billing:** Pay-as-you-go with peak/off-peak rates (see [pricing](#current-api-pricing)). There is also a [DeepSeek for Copilot Chat extension](https://marketplace.visualstudio.com/items?itemName=Vizards.deepseek-v4-for-copilot) route, which is the only way to get reasoning visibility and the `activate_*` tool-list preflight — see [the extension route](#alternative-the-deepseek-copilot-chat-extension).
 
 ## At a Glance
 
-| Field            | Value                                                                   |
-| ---------------- | ----------------------------------------------------------------------- |
-| Recommendation   | **Direct — no proxy needed** (wire-validated 2026-11-14)                |
-| Vision           | ✅ Yes on `deepseek-flash`; ❌ on `deepseek-v4-pro` (text-only)         |
-| Tool calling     | ✅ Yes — `tool_choice` must be `auto` (or omitted) while thinking is on |
-| Context          | 1,048,576                                                               |
-| Max output       | 393,216 (API cap); the config below declares 131,072                    |
-| Supported config | `modelOptions` sampling + `supportsReasoningEffort` + `thinking: true`  |
-| Endpoint         | `https://api.deepseek.com/v1/chat/completions`                          |
-| Auth             | `Authorization: Bearer $DEEPSEEK_API_KEY`                               |
+| Field            | Value                                                                  |
+| ---------------- | ---------------------------------------------------------------------- |
+| Recommendation   | **Direct — no proxy**; 1017 wire-validated, 1214 not yet validated     |
+| Vision           | ✅ Yes on `deepseek-flash`; ❌ on `deepseek-v4-pro` (text-only)        |
+| Tool calling     | ✅ Yes — use `tool_choice: "auto"` (or omit it) while thinking is on   |
+| Context          | 1,048,576                                                              |
+| Max output       | 393,216 (API cap); the config below declares 131,072                   |
+| Supported config | `modelOptions` sampling + `supportsReasoningEffort` + `thinking: true` |
+| Endpoint         | `https://api.deepseek.com/v1/chat/completions`                         |
+| Auth             | `Authorization: Bearer $DEEPSEEK_API_KEY`                              |
 
 ### Models
 
-| Model             | Vision | Context   | Max output | Notes                                                                                                                      |
-| ----------------- | ------ | --------- | ---------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `deepseek-flash`  | ✅     | 1,048,576 | 393,216    | Current Flash build (V4.1-Flash-1017) — always-thinking by default, `reasoning_effort` `low`/`high`/`max` (default `high`) |
-| `deepseek-v4-pro` | ❌     | 1,048,576 | 393,216    | Pro tier — **text-only**; accepts the image field but cannot see it, and answers as if no image was sent                   |
+| Model             | Vision | Context   | Max output | Notes                                                                                                                       |
+| ----------------- | ------ | --------- | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `deepseek-flash`  | ✅     | 1,048,576 | 393,216    | Current Flash build (V4.1-Flash-1214) — thinking enabled by default, `reasoning_effort` `low`/`high`/`max` (default `high`) |
+| `deepseek-v4-pro` | ❌     | 1,048,576 | 393,216    | Pro tier — **text-only**; accepts the image field but cannot see it, and answers as if no image was sent                    |
 
 > `GET /v1/models` reports `context_window: 1048576`, `max_output_tokens: 393216`, and `effort.supported_levels: ["low","high","max"]` for both models. `deepseek-v4-pro` is not in the default block below; add it in the same shape if you need it.
 
@@ -86,31 +86,33 @@
 
 ## Notes
 
-- **Model IDs are `deepseek-flash` and `deepseek-v4-pro` only.** Anything else is rejected with an explicit list: `The supported API model names are deepseek-flash, deepseek-v4-pro, but you passed …`. The human-readable build label `DeepSeek-V4.1-Flash-1017` is **not** a valid model ID.
-- **`tool_choice` must stay `auto` while thinking is on.** `required` and named-tool `tool_choice` both return **HTTP 400 `Thinking mode does not support this tool_choice`**. VS Code sends `auto` (measured in this repo's captures), so the default works; the constraint only bites if you force a tool choice. Disabling thinking (`thinking: {"type":"disabled"}` or `reasoning_effort: "none"`) makes `required` and named tools return 200.
+The measurements below are from **1017 on 2026-11-14** and are not validation of 1214. In particular, re-test streaming, tool loops, reasoning replay, and parallel calls before relying on them.
+
+- **Use the documented model IDs `deepseek-flash` and `deepseek-v4-pro`.** The human-readable build label is not the API ID. DeepSeek also accepts two retired Flash aliases, but recommends `deepseek-flash` for 1214.
+- **Use `tool_choice: "auto"` while thinking is on.** `required` and named-tool `tool_choice` returned **HTTP 400 `Thinking mode does not support this tool_choice`** on 1017; the [current API reference](https://api-docs.deepseek.com/api/create-chat-completion/) still documents this restriction. VS Code sends `auto` in this repo's captures. The API also supports `none`, which disables tool calling.
 - **Thinking is on by default and can be turned off.** `GET /v1/models` advertises `low`/`high`/`max`; in practice `reasoning_effort` also accepts `medium`, `minimal`, and `xhigh` (clamped, not advertised), while `none` genuinely disables thinking and returns zero reasoning tokens. `thinking: {"type": "disabled"}` does the same. This differs from Kimi K2.7 (rejects `disabled`) and MiniMax M3.1 Flash (rejects `disabled`).
 - **`reasoning_effort` measurably changes depth.** On a multi-step change-counting task, three runs each produced ≈1,463 reasoning tokens at `low`, ≈1,644 at `high`, and ≈3,253 at `max`. `low` also answered **wrong** (4 instead of 24) while `high`/`max` were correct — prefer `high` or `max` for coding and agent work.
-- **Sampling is flexible but `n` is not.** `temperature` accepted `0`, `1`, and `1.5` with no server-side cap; `top_p` must be in `(0, 1.0]` (`0` and `1.1` both 400); `n` must be exactly `1` (`n: 2` and `n: 0` both 400). VS Code sends `n: 1`, so this only matters for hand-built requests. `presence_penalty` / `frequency_penalty` are accepted.
+- **Sampling:** on 1017, `temperature` accepted `0`, `1`, and `1.5`, `top_p` had to be in `(0, 1.0]`, and `n` had to be exactly `1`. The [current API docs](https://api-docs.deepseek.com/guides/thinking_mode/) say temperature has no effect in thinking mode; Flash's `top_p` is clamped to at least `0.95` in thinking mode and fixed at `1.0` otherwise. Presence and frequency penalties are deprecated and ineffective.
 - **Output caps:** `max_tokens` valid range is `[1, 393216]`; `max_completion_tokens` is also accepted, and sending both together is fine. On 1.146 `maxOutputTokens` reaches the wire as `max_completion_tokens` only for `thinking: true` entries — which this block is.
-- **Reasoning replay is optional, not required.** A tool-loop follow-up returned 200 both with and without `reasoning_content` on the assistant tool-call message (unlike Kimi K2.7, which rejects some shapes). Replaying it preserves reasoning continuity.
+- **Reasoning replay is a compatibility risk.** A 1017 tool-loop follow-up returned 200 with and without `reasoning_content` on the assistant tool-call message. However, the [current thinking-mode guide](https://api-docs.deepseek.com/guides/thinking_mode/#tool-calls) requires full replay of prior reasoning on requests carrying `tools` and warns of HTTP 400 otherwise. Do not assume the old result applies to 1214; verify the VS Code harness replays the required history.
 - **Streaming includes everything VS Code needs:** `reasoning_content` deltas, `tool_calls` deltas, `finish_reason`, and a usage chunk when `stream_options.include_usage` is set.
 - **Vision accepts data URLs only in practice.** A base64 `data:image/png;…` URL was read correctly on `deepseek-flash` ("Red" for a solid red image); a public HTTPS image URL failed with `Failed to download image from …`. `deepseek-v4-pro` accepts the image field but is text-only and answers as if no image was sent.
 - **Only four message roles exist:** `system`, `user`, `assistant`, `tool`. A `developer` role returns **HTTP 422** (`unknown variant 'developer'`). VS Code sends exactly the four supported roles, so this is a constraint for non-VS Code clients, not for the picker path.
 - **Unknown top-level fields are ignored, not rejected** — the API is lenient about extra keys, which is why a dropped `requestBody` never breaks the request.
-- **No proxy is needed for thinking control, including in tool loops.** The [Qwen proxy](../../proxy/qwen-proxy.mjs) exists because DashScope's `enable_thinking` cannot be sent from `chatLanguageModels.json` on 1.146 (`requestBody` is dropped) and thinking must be suppressed once tools appear. DeepSeek has neither problem: it accepts thinking during tool loops (measured 2026-11-14 — a 5-turn read/edit agent loop returned HTTP 200 on every turn with thinking on, and DeepSeek spent 0 reasoning tokens on three of those turns anyway), and the effort level already reaches the wire through `supportsReasoningEffort` + `reasoningEffortFormat: "chat-completions"`. Only _automatic_ per-turn switching would require a proxy, and the measurements show it buys nothing here.
+- **No proxy was needed for 1017 thinking control.** The five-turn agent loop worked with thinking on in the November test, and the effort level reaches the wire through `supportsReasoningEffort` + `reasoningEffortFormat: "chat-completions"`. Whether 1214 works with the same VS Code reasoning history needs revalidation.
 - **Context caching is automatic** — `usage.prompt_cache_hit_tokens` / `prompt_cache_miss_tokens` and `usage.prompt_tokens_details.cached_tokens` report it.
 
 ## Current build
 
 The current API model ID and build are:
 
-| API model        | Current version          | Update                              | Context | Modality                   | Parameters                                                      |
-| ---------------- | ------------------------ | ----------------------------------- | ------- | -------------------------- | --------------------------------------------------------------- |
-| `deepseek-flash` | DeepSeek-V4.1-Flash-1017 | October 17, 2026; current API build | 1M      | Text + image in / text out | Causal Encoder-Decoder sparse MoE; 8B input / 16B output active |
+| API model        | Current version          | Update                               | Context | Modality                   | Parameters                               |
+| ---------------- | ------------------------ | ------------------------------------ | ------- | -------------------------- | ---------------------------------------- |
+| `deepseek-flash` | DeepSeek-V4.1-Flash-1214 | December 14, 2026; current API build | 1M      | Text + image in / text out | Sparse MoE; 8B input / 16B output active |
 
-The [DeepSeek API pricing page](https://api-docs.deepseek.com/quick_start/pricing) identifies `deepseek-flash` as the current Flash model and reports its model version as **DeepSeek-V4.1-Flash-1017**. Do not add the version suffix to the API request or the extension override.
+The [DeepSeek API pricing page](https://api-docs.deepseek.com/quick_start/pricing) confirms that `deepseek-flash` now serves **DeepSeek-V4.1-Flash-1214** with unchanged API calls. Do not add the version suffix to the API request or the extension override.
 
-DeepSeek's [October 17 release note](https://api-docs.deepseek.com/news/news261017) describes 1017 as a Pareto improvement over the September 10 build: stronger benchmarks, faster task completion, and shorter outputs. The model supports both non-thinking and thinking (default) modes, keeps the 1M context window and vision input, and publishes open weights on [Hugging Face](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) (552B total / 16B active parameters, MIT license).
+DeepSeek's [December 14 release note](https://api-docs.deepseek.com/news/news261214/) reports improved agentic benchmarks and parallel tool calls at comparable output lengths. The [open weights](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) are MIT-licensed. Computer use needs a compatible client, tools, and permissions; it is **not** enabled by this VS Code model configuration. See [DeepSeek's computer-use guide](https://api-docs.deepseek.com/guides/computer_use/). Parallel tool execution in this VS Code setup is also unverified.
 
 ## Alternative: the DeepSeek Copilot Chat extension
 
@@ -128,19 +130,27 @@ Select the **DeepSeek V4.1 Flash** entry in Copilot Chat after reloading the win
 
 ## Benchmarks
 
-The current Artificial Analysis v4.3.2 composite for **V4.1 Flash 1017** is **45**, up from **39.5** for the superseded September 10 build (whose AA page is now marked deprecated). AA measures 1017 at 216 tokens/s and **$0.26 per Intelligence Index task**, and it generated **210M output tokens** to run the index versus a 140M median (the September build used 250M), so it remains fast but very verbose. Current Coding and Agentic composites were not exposed in the checked metadata. DeepSeek's [release note](https://api-docs.deepseek.com/news/news261017) reports stronger benchmark performance, faster task completion, and shorter outputs than the September build; those vendor results are not directly comparable to the AA composite.
+DeepSeek's [model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) reports the following results; these are vendor runs, not independent AA scores:
 
-Sources: [DeepSeek pricing and model page](https://api-docs.deepseek.com/quick_start/pricing), [DeepSeek 1017 release note](https://api-docs.deepseek.com/news/news261017), [1017 benchmark snapshot](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017), and [1017 AA page](https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017).
+| Benchmark                   |  1214 |  1017 |
+| --------------------------- | ----: | ----: |
+| Terminal-Bench 4.1          | 61.1% | 39.2% |
+| Terminal-Bench Science 0.1  | 46.5% | 11.3% |
+| SWE-sweep                   | 13.1% |  4.9% |
+| OSWorld V2.1 offline subset | 83.3% | 74.9% |
+| THU-ResearchMath            | 65.7% | 42.7% |
+
+Coding-agent evaluations used the Claude Code harness; OSWorld used 82 offline tasks, and ResearchMath is a private 65-problem set. No independently verified AA Intelligence Index for 1214 was found on December 15. AA's [score of 32](https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017) is for **1017**, not 1214; see [benchmark comparisons](../benchmarks.md).
 
 ## Current API pricing
 
-DeepSeek switched to peak/off-peak rates at **16:00 UTC on August 16, 2026**. Prices below are USD per 1M tokens. Peak hours are **01:00-04:00 and 06:00-10:00 UTC**; off-peak rates are half the peak rates.
+DeepSeek switched to peak/off-peak rates at **16:00 UTC on August 16, 2026**. Prices below are USD per 1M tokens. Peak hours are **01:00-04:00 and 06:00-10:00 UTC, Monday-Friday excluding Chinese public holidays**; all other hours, including weekends and those holidays, are off-peak.
 
 | API model        | Cache hit                     | Cache miss                  | Output                      |
 | ---------------- | ----------------------------- | --------------------------- | --------------------------- |
 | `deepseek-flash` | $0.003 off-peak / $0.006 peak | $0.15 off-peak / $0.30 peak | $0.60 off-peak / $1.20 peak |
 
-The 1017 build keeps these rates unchanged. See the [official Models & Pricing page](https://api-docs.deepseek.com/quick_start/pricing) for the live rates and concurrency limits.
+The 1214 build keeps these rates unchanged. See the [official Models & Pricing page](https://api-docs.deepseek.com/quick_start/pricing) for the live rates and concurrency limits.
 
 ## Tool-list stabilization — extension route (`experimental.stabilizeToolList`)
 
@@ -158,11 +168,12 @@ Recommendation: leave it `true` if you use **agent mode or MCP tools** with Deep
 
 1. **Model missing from the picker** — open **Chat: Manage Language Models** once in the window, then re-check. If the DeepSeek extension is installed, make sure your provider block is not also named `DeepSeek`; rename it (`DeepSeek API`) to escape the extension's picker group.
 2. **401 / 403** — set the key through **Chat: Manage Language Models → Update API Key**. A literal `apiKey` in `chatLanguageModels.json` is not sent; VS Code sends an empty `Bearer` token.
-3. **400 listing the supported model names** — you used a version label such as `DeepSeek-V4.1-Flash-1017`. Use `deepseek-flash` or `deepseek-v4-pro`.
+3. **400 listing the supported model names** — you used a version label such as `DeepSeek-V4.1-Flash-1214`. Use `deepseek-flash` or `deepseek-v4-pro`.
 4. **400 `Thinking mode does not support this tool_choice`** — something is forcing `required` or a named tool. Keep `tool_choice` at `auto`, or disable thinking.
 5. **`top_p` / `n` rejected** — `top_p` must be in `(0, 1.0]` and `n` must be exactly `1`.
 6. **Image ignored** — use `deepseek-flash` (not the text-only `deepseek-v4-pro`) and attach a base64 data URL; public image URLs fail with `Failed to download image from …`.
 7. **422 `unknown variant 'developer'`** — a non-VS Code client sent a `developer` role. Only `system`, `user`, `assistant`, and `tool` are accepted.
+8. **400 during a thinking-mode tool loop** — check whether the client replays all prior `reasoning_content` as required by the [current provider guidance](https://api-docs.deepseek.com/guides/thinking_mode/#tool-calls). The 1017 observation without replay does not validate 1214.
 
 ### Extension route
 

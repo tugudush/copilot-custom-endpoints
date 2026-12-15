@@ -16,7 +16,7 @@ This repository keeps durable validation records for custom language-model endpo
 - **Gemini 4 Neon** (Google, November 18, 2026) — `gemini-4-neon`; GA in Copilot (not Pro); thinking levels `low` / `medium` / `high` (default) / `xhigh`. No custom-endpoint setup maintained here.
 - **Qwen 3.8 Max** (DashScope) — `qwen3.8-max`; optional proxy `proxy/qwen-proxy.mjs`. See [docs/models/qwen.md](docs/models/qwen.md).
 - **Qwen 4 Max** (DashScope) — `qwen4-max`; same optional proxy `proxy/qwen-proxy.mjs`. Documented in [docs/models/qwen.md](docs/models/qwen.md); wire-tested on 2026-11-22, not yet verified in VS Code.
-- **DeepSeek V4.1 Flash** — `deepseek-flash`; direct custom endpoint (no proxy) wire-validated 2026-11-14, with the [DeepSeek for Copilot Chat](https://marketplace.visualstudio.com/items?itemName=Vizards.deepseek-v4-for-copilot) extension as the reasoning-visible alternative. See [docs/models/deepseek.md](docs/models/deepseek.md).
+- **DeepSeek V4.1 Flash 1214** — `deepseek-flash`; direct custom endpoint (no proxy) wire-validated on 1017 on 2026-11-14, not yet revalidated on 1214. The [DeepSeek for Copilot Chat](https://marketplace.visualstudio.com/items?itemName=Vizards.deepseek-v4-for-copilot) extension is the reasoning-visible alternative. See [docs/models/deepseek.md](docs/models/deepseek.md).
 - **Xiaomi MiMo V2.6 Pro / Flash / Pro UltraSpeed** — optional proxy `proxy/mimo-proxy.mjs`. See [docs/models/mimo.md](docs/models/mimo.md).
 - **MiniMax M3.1 Flash** (October 19, 2026) — `MiniMax-M3.1-Flash`; always-thinking; direct, no proxy. See [docs/models/minimax.md](docs/models/minimax.md).
 - **MiniMax M4** (December 3, 2026) — `MiniMax-M4`; always-thinking; direct OpenAI-compatible setup documented but not yet wire-tested or validated in VS Code. See [docs/models/minimax.md](docs/models/minimax.md).
@@ -174,12 +174,13 @@ When using the proxy, update VS Code config to point all MiMo V2.6 model URLs to
 
 ### DeepSeek (api.deepseek.com)
 
-- Direct VS Code → DeepSeek works without a proxy for `deepseek-flash`. Wire-validated 2026-11-14 against the live API by replaying the exact field/role union VS Code 1.146 sends; the picker/UI pass was not repeated.
-- Only two model IDs exist: `deepseek-flash` and `deepseek-v4-pro`. A version label (`DeepSeek-V4.1-Flash-1017`) returns 400 with an explicit supported-name list.
-- `tool_choice` must be `auto` (or omitted) while thinking is on — `required` and named tools return 400 `Thinking mode does not support this tool_choice`. VS Code sends `auto`, so the default works.
+- `deepseek-flash` now serves 1214 with the same API calling method. Direct VS Code → DeepSeek without a proxy was wire-validated on 1017 on 2026-11-14, not on 1214; the picker/UI pass was not repeated.
+- The measurements below are from 1017 unless attributed to current provider documentation; do not treat them as 1214 validation.
+- Use the documented model IDs `deepseek-flash` and `deepseek-v4-pro`, not a version label. DeepSeek also accepts two retired Flash aliases.
+- Use `tool_choice: "auto"` (or omit it) for tools while thinking is on — current docs say `required` and named tools return 400. VS Code sent `auto` in the captured requests; `none` disables tool calling.
 - Thinking is on by default and **can** be disabled, unlike Kimi K2.7 and MiniMax M3.1 Flash: `thinking: {"type":"disabled"}` and `reasoning_effort: "none"` both yield zero reasoning tokens. Advertised effort levels are `low`/`high`/`max` (default `high`); measured on a reasoning task, `low` ≈1463 / `high` ≈1644 / `max` ≈3253 reasoning tokens, and `low` answered incorrectly while `high` and `max` were correct.
-- Sampling: `temperature` uncapped by the server (0, 1, and 1.5 all accepted), `top_p` must be in `(0, 1.0]`, `n` must be exactly `1`. `max_tokens` range is `[1, 393216]`; `max_completion_tokens` is also accepted.
-- `reasoning_content` replay is **optional** — a tool-loop follow-up returns 200 with or without it (unlike Kimi K2.7, which rejects some shapes).
+- Sampling: 1017 accepted `temperature` values 0, 1, and 1.5; `top_p` had to be in `(0, 1.0]` and `n` exactly `1`. Current provider docs say temperature has no effect in thinking mode; Flash's `top_p` is clamped to at least 0.95 when thinking and fixed at 1 otherwise. `max_tokens` range is `[1, 393216]`; `max_completion_tokens` was accepted on 1017.
+- A 1017 tool-loop follow-up returned 200 with or without `reasoning_content`; that is not evidence for 1214. DeepSeek's current thinking-mode guide requires replay of prior reasoning on requests carrying `tools` and warns of HTTP 400 otherwise; verify the VS Code harness before relying on 1214 tool loops.
 - Vision: `deepseek-flash` only (`deepseek-v4-pro` is text-only and ignores the image). Base64 data URLs work; public image URLs fail with `Failed to download image`.
 - Message roles are limited to `system`/`user`/`assistant`/`tool` — a `developer` role returns 422. VS Code sends only the four.
 - Endpoint: `https://api.deepseek.com/v1/chat/completions`. Auth: `Authorization: Bearer $DEEPSEEK_API_KEY`.
