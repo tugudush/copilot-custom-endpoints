@@ -222,7 +222,7 @@ Artificial Analysis runs all three on the same harness, so these cells are compa
 | FrontierCode-AA 2.0        | **28.8%** | 28.2%                    | 26.5%      |
 | CritPt v2 (Hard Subset)    | 38.0%     | 25.0%                    | **43.0%**  |
 
-**1017 is the current DeepSeek build.** Released October 17, 2026, it replaced the September 10 launch weights and is what the `deepseek-flash` API name serves. AA also scores it at `high` effort (Index 29) and non-reasoning (19); the cells above are `max`.
+**1017 is a historical DeepSeek build.** The `deepseek-flash` API name now serves 1214, released December 14, 2026; these 1017 results do not measure it. AA also scores 1017 at `high` effort (Index 29) and non-reasoning (19); the cells above are `max`. See [DeepSeek's setup guide](deepseek.md#current-build).
 
 **Read it this way.** Qwen 4 Max leads Ergo on eight of ten rows, and by wide margins on HLE-Diamond (44.9% vs 20.5%) and GDP.pdf (26.2% vs 16.2%), so it is the stronger general-reasoning model. Ergo leads only on **Terminal-Bench 4.1** (49.0% vs 47.5%) and **FrontierCode-AA 2.0** (28.8% vs 26.5%). DeepSeek 1017 edges Ergo on three knowledge-heavy rows (HLE-Diamond, GDP.pdf, Omniscience) but trails it on every agentic-coding row except the near-tie on FrontierCode. Ergo's case remains speed and cost per task, not raw benchmark position.
 

@@ -33,7 +33,7 @@ That's it. No code, no servers to manage (unless the model specifically needs th
 | **GLM 5.4**                  | Z.ai      | No                 | ✅     | [Manual setup](docs/models/glm.md)                                                                                                         |
 | **GLM 5.3 Flash**            | Z.ai      | No                 | ✅     | [Manual setup](docs/models/glm.md)                                                                                                         |
 | **GLM 5.3**                  | Z.ai      | No                 | ❌     | [Manual setup](docs/models/glm.md)                                                                                                         |
-| **DeepSeek V4.1 Flash 1017** | DeepSeek  | No                 | ✅     | [Manual setup](docs/models/deepseek.md) / [Extension](https://marketplace.visualstudio.com/items?itemName=Vizards.deepseek-v4-for-copilot) |
+| **DeepSeek V4.1 Flash 1214** | DeepSeek  | No (untested)      | ✅     | [Manual setup](docs/models/deepseek.md) / [Extension](https://marketplace.visualstudio.com/items?itemName=Vizards.deepseek-v4-for-copilot) |
 | **Amazon Ergo 1.0**          | Amazon    | No                 | ❌     | [Manual setup](docs/models/amazon-ergo.md)                                                                                                 |
 
 > **Yes (tools)** = proxy recommended for agent/tool loops; plain chat works direct (see the setup guide). **Yes (required)** = the direct path fails, so the proxy is mandatory.
@@ -150,7 +150,6 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2
 | **MiMo V2.6 Flash**          | Xiaomi    | **~$0.0037**          | **26.7**           | ~$0.10       | ✅     | 1M             |
 | **GLM 5.3 Flash**            | Z.ai      | **~$0.0045**          | **27.8**           | ~$0.13       | ✅     | 1M             |
 | **MiniMax M3.1 Flash**       | MiniMax   | **~$0.0047**          | **28.9**           | ~$0.14       | ✅     | 1M             |
-| **DeepSeek V4.1 Flash 1017** | DeepSeek  | **~$0.0084**          | **32**             | ~$0.27       | ✅     | 1M             |
 | **MiMo V2.6 Pro**            | Xiaomi    | **~$0.0102**          | **29.9**           | ~$0.30       | ✅     | 1M             |
 | **MiniMax M4**               | MiniMax   | **~$0.0151**          | **47**             | ~$0.71       | ✅     | 1M             |
 | **GPT-6.1 Terra**            | OpenAI    | **~$0.0196**          | **51**             | ~$1.00       | ✅     | 1M             |
@@ -178,8 +177,10 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2
 | **GPT-6.2 Astra**            | OpenAI    | **~$0.1288**          | **62.1**           | ~$8.00       | ✅     | 1M             |
 | **GPT-6 Astra**              | OpenAI    | **~$0.1757**          | **56.9**           | ~$10.00      | ✅     | 1M             |
 | **Claude Fable 5.1**         | Anthropic | **~$0.2012**          | **49.7**           | ~$10.00      | ✅     | 1M             |
+| **DeepSeek V4.1 Flash 1214** | DeepSeek  | —                     | —                  | ~$0.27       | ✅     | 1M             |
 
 > `MiMo V2.6 Pro UltraSpeed` uses the MiMo V2.6 Pro score (same quality, lower latency).
+> `DeepSeek V4.1 Flash 1214` has no verified AA score yet; 1017's score is not carried forward. The direct setup was wire-tested on 1017, not 1214; see [docs/models/deepseek.md](docs/models/deepseek.md).
 > `GPT-6.3 Astra` uses AA's `max`-effort score (64); its $8 / $0.40 cached / $40 per 1M token rates match GPT-6.2 Astra at the standard tier. See [pricing](docs/pricing.md) and [benchmark provenance](docs/benchmarks.md#footnotes).
 > `GPT-6.2 Sol` retains its $2 / $0.10 cached / $10 per 1M token rates and 57.3 AA score; Zapier's AutomationBench result is 41.2% at `high` effort. See [pricing](docs/pricing.md) and [benchmark provenance](docs/benchmarks.md#footnotes).
 > `MiniMax M4` uses Artificial Analysis' `max`-effort score (47); its direct VS Code setup is not yet validated. See [docs/models/minimax.md](docs/models/minimax.md).
@@ -195,7 +196,7 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2
 > - **Claude Haiku 5.5** — the lowest cost per intelligence in this table (~$0.0028) and the best value among Copilot-native models, at about $0.10/session with vision.
 > - **GPT-6.1 Terra** — a high score (**51**) at a low cost per intelligence (~$0.0196), about $1.00/session with vision.
 > - **GLM 5.3 Flash** — the runner-up among custom-endpoint models (~$0.0045), at about $0.13/session with vision. Well reviewed, alongside DeepSeek V4.1 Flash.
-> - **DeepSeek V4.1 Flash 1017** — well reviewed, alongside GLM 5.3 Flash; about $0.27/session with vision (~$0.0084 per intelligence point at peak rates).
+> - **DeepSeek V4.1 Flash 1214** — about $0.27/session with vision at peak rates; its AA score and VS Code compatibility remain unverified.
 
 ## Companion tools
 
