@@ -1,6 +1,6 @@
 # Pricing
 
-> **Last updated:** December 15, 2026.
+> **Last updated:** December 16, 2026.
 
 > **GitHub Copilot bills by AI credits** (usage-based billing since June 1, 2026): every interaction burns credits based on actual token consumption, and agent-mode tasks consume far more than simple Q&A — a Pro+ allowance of 7,000 credits can disappear fast on frontier models. Cheaper alternative models (DeepSeek V4.1 Flash, MiMo, Qwen) are often **5–55× less cost** than the Copilot defaults; the table below shows the exact comparison.
 >
@@ -27,6 +27,7 @@ AA Intelligence Index values use the **v5.0–v5.0.2** scale; per-model measurem
 | **MiMo V2.6 Flash**          | Xiaomi    | **~$0.0037**          | **26.7**           | $0.14                         | $0.0028                       | $0.28                         | ~$0.10       | 1M             |
 | **GLM 5.3 Flash**            | Z.ai      | **~$0.0045**          | **27.8**           | $0.15                         | $0.03                         | $0.50                         | ~$0.13       | 1M             |
 | **MiniMax M3.1 Flash**       | MiniMax   | **~$0.0047**          | **28.9**           | $0.15                         | $0.015                        | $0.60                         | ~$0.14       | 1M             |
+| **DeepSeek V4.1 Flash 1214** | DeepSeek  | **~$0.0066**          | **41**             | $0.30                         | $0.006                        | $1.20                         | ~$0.27       | 1M             |
 | **MiMo V2.6 Pro**            | Xiaomi    | **~$0.0102**          | **29.9**           | $0.435                        | $0.0036                       | $0.87                         | ~$0.30       | 1M             |
 | **MiniMax M4**               | MiniMax   | **~$0.0151**          | **47**             | $0.80                         | $0.05                         | $3.10                         | ~$0.71       | 1M             |
 | **GPT-6.1 Terra**            | OpenAI    | **~$0.0196**          | **51**             | $1.00                         | $0.05                         | $5.00                         | ~$1.00       | 1M             |
@@ -54,13 +55,12 @@ AA Intelligence Index values use the **v5.0–v5.0.2** scale; per-model measurem
 | **GPT-6.2 Astra**            | OpenAI    | **~$0.1288**          | **62.1**           | $8.00                         | $0.40                         | $40.00                        | ~$8.00       | 1M             |
 | **GPT-6 Astra**              | OpenAI    | **~$0.1757**          | **56.9**           | $10.00                        | $1.00                         | $50.00                        | ~$10.00      | 1M             |
 | **Claude Fable 5.1**         | Anthropic | **~$0.2012**          | **49.7**           | $10.00                        | $0.25                         | $50.00                        | ~$10.00      | 1M             |
-| **DeepSeek V4.1 Flash 1214** | DeepSeek  | —                     | —                  | $0.30                         | $0.006                        | $1.20                         | ~$0.27       | 1M             |
 
 Cost per intelligence = estimated session cost ÷ Intelligence Index score. Session cost assumes ~10K input + ~2K output tokens per turn, 50 turns.
 
 > **Notes:**
 >
-> - **DeepSeek:** 1214 retains 1017's rates. Peak rates apply 01:00–04:00 and 06:00–10:00 UTC on weekdays excluding Chinese public holidays; off-peak rates are half. No AA score for 1214 was verified, so cost per intelligence is not calculated. The direct VS Code setup is not yet validated on 1214; see [deepseek.md](models/deepseek.md).
+> - **DeepSeek:** 1214 retains 1017's rates. Peak rates apply 01:00–04:00 and 06:00–10:00 UTC on weekdays excluding Chinese public holidays; off-peak rates are half. Its AA score is 41 at `max` effort; cost per intelligence is ~$0.27 ÷ 41. The direct VS Code setup is not yet validated on 1214; see [deepseek.md](models/deepseek.md).
 > - **MiMo:** cache-miss rates shown; a Token Plan subscription with discounted rates is also available.
 > - **Anthropic:** cache reads and writes are billed separately. Haiku 5.5 is the only Claude model with prompt-length tiering (≤100K rates shown); Fast mode is $8 / $40 per 1M.
 > - **OpenAI:** GPT-6 Sol, GPT-6.1 Sol, GPT-6.2 Sol, and Luna bill cache writes at 1.25× input; requests over 272K input cost 2× input and cache rates with 1.5× output. For GPT-6.2 Sol, that means $4 input / $0.20 cached input / $5 cache write / $15 output per 1M on long-context requests, versus $2 / $0.10 / $2.50 / $10 at the standard tier. The session estimate excludes cache writes and assumes each turn remains in the standard tier. GPT-6.2 Astra's cached input is 60% off GPT-6 Astra's.
@@ -77,7 +77,7 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - Artificial Analysis measures several models as very verbose (Qwen 4 Max: 127M output tokens on its Intelligence Index run vs a 65.4M median), so real sessions can cost more than the modeled token counts.
 > - For typical Copilot chat usage (short-to-medium prompts), you'll almost always fall in the lowest pricing tier.
 
-> Prices last broadly verified: December 3, 2026; MiniMax M4 verified December 5, GPT-6.2 Sol verified December 6, GPT-6.3 Astra verified December 12, and DeepSeek verified December 15, 2026. Always check the official pages for the latest rates:
+> Prices last broadly verified: December 3, 2026; MiniMax M4 verified December 5, GPT-6.2 Sol verified December 6, GPT-6.3 Astra verified December 12, and DeepSeek verified December 16, 2026. Always check the official pages for the latest rates:
 >
 > - [GitHub Copilot models & pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)
 > - [Amazon Bedrock Ergo pricing](https://aws.amazon.com/products/ergo/pricing/)

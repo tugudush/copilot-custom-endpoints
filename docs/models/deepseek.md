@@ -140,7 +140,7 @@ DeepSeek's [model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1
 | OSWorld V2.1 offline subset | 83.3% | 74.9% |
 | THU-ResearchMath            | 65.7% | 42.7% |
 
-Coding-agent evaluations used the Claude Code harness; OSWorld used 82 offline tasks, and ResearchMath is a private 65-problem set. No independently verified AA Intelligence Index for 1214 was found on December 15. AA's [score of 32](https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017) is for **1017**, not 1214; see [benchmark comparisons](../benchmarks.md).
+Coding-agent evaluations used the Claude Code harness; OSWorld used 82 offline tasks, and ResearchMath is a private 65-problem set. [Artificial Analysis](https://artificialanalysis.ai/models/deepseek-v4-1-flash) scores **1214 at 41** on its Intelligence Index v5.0.2 at `max` effort, versus [32 for 1017](https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017) (read December 16). Its independent runs scored 53.0% on Terminal-Bench 4.1 and 30.5% on Science 0.1; see [benchmark comparisons](../benchmarks.md).
 
 ## Current API pricing
 
