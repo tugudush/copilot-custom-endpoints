@@ -1,6 +1,6 @@
 # Pricing
 
-> **Last updated:** December 16, 2026.
+> **Last updated:** December 19, 2026.
 
 > **GitHub Copilot bills by AI credits** (usage-based billing since June 1, 2026): every interaction burns credits based on actual token consumption, and agent-mode tasks consume far more than simple Q&A — a Pro+ allowance of 7,000 credits can disappear fast on frontier models. Cheaper alternative models (DeepSeek V4.1 Flash, MiMo, Qwen) are often **5–55× less cost** than the Copilot defaults; the table below shows the exact comparison.
 >
@@ -18,7 +18,7 @@ All prices below are in **USD per 1M tokens** (non-cached). To convert to AI cre
 
 All models are listed together below, sorted by Cost per intelligence ascending (lower is better). Models without a Cost per intelligence are ordered by estimated session cost ascending. Session cost assumes ~10K input + ~2K output tokens per turn, 50 turns.
 
-AA Intelligence Index values use the **v5.0–v5.0.2** scale; per-model measurement caveats (thinking level, index version) live in [benchmarks.md](benchmarks.md).
+AA Intelligence Index values use the **v5.0–v5.0.2** scale (with **Gemini Helium** entering on **v5.1**); per-model measurement caveats (thinking level, index version) live in [benchmarks.md](benchmarks.md).
 
 | Model                        | Provider  | Cost per intelligence | Intelligence Score | Input (per 1M)                | Cached input                  | Output (per 1M)               | Est. session | Context window |
 | ---------------------------- | --------- | --------------------- | ------------------ | ----------------------------- | ----------------------------- | ----------------------------- | ------------ | -------------- |
@@ -34,6 +34,7 @@ AA Intelligence Index values use the **v5.0–v5.0.2** scale; per-model measurem
 | **Amazon Ergo 1.0**          | Amazon    | **~$0.0211**          | **38**             | $1.00                         | $0.03                         | $3.00                         | ~$0.80       | 1M             |
 | **Gemini 3.8 Flash**         | Google    | **~$0.0246**          | **30.5**           | $0.75                         | $0.075                        | $3.75                         | ~$0.75       | 1M             |
 | **GLM 5.4**                  | Z.ai      | **~$0.0271**          | **42**             | $1.40                         | $0.26                         | $4.40                         | ~$1.14       | 1M             |
+| **Gemini Helium**            | Google    | **~$0.0273**          | **55**             | $1.50                         | $0.075                        | $7.50                         | ~$1.50       | 1M             |
 | **Gemini 4 Hydrogen**        | Google    | **~$0.0278**          | **54**             | $1.50                         | $0.075                        | $7.50                         | ~$1.50       | 1M             |
 | **Qwen 4 Max**               | DashScope | **~$0.0279**          | **43**             | $1.50                         | $0.075                        | $4.50                         | ~$1.20       | 1M             |
 | **Muse Spark 1.3**           | Meta      | **~$0.0288**          | **36.4**           | $1.25                         | $0.15                         | $4.25                         | ~$1.05       | 1M             |
@@ -68,6 +69,7 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - **GPT-6.2 Sol:** The existing pricing row is unchanged after checking [OpenAI](https://developers.openai.com/api/docs/models/gpt-6.2-sol) and [Copilot](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing) on December 6, 2026. Its 57.3 AA score is at `max` effort; Zapier's AutomationBench result is 41.2% at `high`. See [benchmark provenance](benchmarks.md#footnotes).
 > - **Gemini 4 Argon / Carbon:** introductory rates through November 30, 2026, then double to $4 / $0.20 cache / $20 per 1M on December 1. Explicit caching is unsupported; output includes thinking tokens. Batch and Flex are half price; Priority is $3.60 / $18. Carbon spends more tokens per task than Argon at identical rates.
 > - **Gemini 4 Hydrogen:** flat rates across the full 1M window, unaffected by the December 1 step. Batch and Flex are half price ($0.75 / $3.75); Priority is $2.70 / $13.50; a free tier is available in AI Studio. Always thinks — token spend rises with the thinking level.
+> - **Gemini Helium:** succeeds Gemini 4 Hydrogen at the same flat $1.50 / $0.075 implicit cache / $7.50 per 1M rates across the full 1M window (Copilot GA on Pro through Enterprise with usage-based billing; free tier also available in AI Studio). Batch and Flex are half price ($0.75 / $3.75); Priority is $2.70 / $13.50. Explicit caching is unsupported; implicit caching needs prompts of at least 4,096 tokens. Supports five thinking levels (`minimal`, `low`, `medium`, default `high`, `xhigh`) — token spend rises with the thinking level. Its AA score is 55 at `xhigh` on Intelligence Index v5.1 (50 at default `high`); see [benchmark provenance](benchmarks.md#footnotes).
 > - **Gemini 4 Neon:** flat rates across the full 1M window with no December 1 step (50% above Carbon's intro rates, 25% below Carbon's December rates). Explicit caching is unsupported; implicit caching needs prompts of at least 4,096 tokens; Gemini API paid tier only, no free tier. Always thinks (`minimal` is rejected) — token spend rises with the thinking level.
 > - **Kimi K3.1 Pro, MiniMax M4 and MiniMax M3.1 Flash:** all always think, so control cost with `reasoning_effort`. M4's $0.71 session estimate uses 500K uncached input and 100K output tokens, and $0.71 ÷ 47 ≈ $0.0151; real reasoning-token usage varies. M4 is not yet VS Code-validated. See [kimi.md](models/kimi.md) and [minimax.md](models/minimax.md).
 > - **Amazon Ergo 1.0:** Bedrock global cross-Region rates; US cross-Region is $1.10 / $3.30 / $0.033 cache. Always thinks, so output spend includes reasoning; text-only. Endpoint wire-validated 2026-12-03; not yet VS Code-validated. See [amazon-ergo.md](models/amazon-ergo.md).
@@ -77,7 +79,7 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - Artificial Analysis measures several models as very verbose (Qwen 4 Max: 127M output tokens on its Intelligence Index run vs a 65.4M median), so real sessions can cost more than the modeled token counts.
 > - For typical Copilot chat usage (short-to-medium prompts), you'll almost always fall in the lowest pricing tier.
 
-> Prices last broadly verified: December 3, 2026; MiniMax M4 verified December 5, GPT-6.2 Sol verified December 6, GPT-6.3 Astra verified December 12, and DeepSeek verified December 16, 2026. Always check the official pages for the latest rates:
+> Prices last broadly verified: December 3, 2026; MiniMax M4 verified December 5, GPT-6.2 Sol verified December 6, GPT-6.3 Astra verified December 12, DeepSeek verified December 16, and Gemini Helium verified December 19, 2026. Always check the official pages for the latest rates:
 >
 > - [GitHub Copilot models & pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)
 > - [Amazon Bedrock Ergo pricing](https://aws.amazon.com/products/ergo/pricing/)
@@ -120,6 +122,12 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - [Google Gemini 4 Carbon model card](https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-4-Carbon-Model-Card.pdf)
 > - [GitHub Copilot Gemini 4 Carbon release](https://github.blog/changelog/2026-11-10-gemini-4-carbon-in-github-copilot)
 > - [Artificial Analysis Gemini 4 Carbon](https://artificialanalysis.ai/models/gemini-4-carbon)
+> - [Google Gemini Helium announcement](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/)
+> - [Google Gemini Helium API guide](https://aistudio.google.com/docs/whats-new-gemini-helium)
+> - [Google Gemini Helium model card](https://deepmind.google/models/model-cards/gemini-helium/)
+> - [Google Gemini Helium pricing](https://aistudio.google.com/docs/pricing#gemini-helium)
+> - [GitHub Copilot Gemini Helium release](https://blog.github.com/changelog/2026-12-18-gemini-helium-in-github-copilot/)
+> - [Artificial Analysis Gemini Helium](https://artificialanalysis.ai/models/gemini-helium)
 > - [Google Gemini 4 Hydrogen announcement](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/)
 > - [Google Gemini 4 Hydrogen model card](https://deepmind.google/models/model-cards/gemini-4-hydrogen/)
 > - [Google Gemini 4 Hydrogen pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-4-hydrogen)
