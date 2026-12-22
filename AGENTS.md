@@ -10,6 +10,7 @@ This repository keeps durable validation records for custom language-model endpo
 - **GPT-6 Sol / GPT-6 Luna** (OpenAI, September 22, 2026) — `gpt-6-sol` and `gpt-6-luna`; GA in Copilot. No custom-endpoint setup maintained here.
 - **GPT-6.1 Sol** (OpenAI, September 29, 2026) — `gpt-6.1-sol`; GA in Copilot (not Pro). No custom-endpoint setup maintained here.
 - **Claude Opus 5.5** (Anthropic, September 22, 2026) — `claude-opus-5-5`; GA in Copilot; adaptive thinking always on. No custom-endpoint setup validated here.
+- **Claude Opus 5.6 / Claude Sonnet 5.6** (Anthropic, December 21, 2026) — `claude-opus-5-6` and `claude-sonnet-5-6`; GA in Copilot (gradual rollout; Sonnet 5.6 on Pro through Enterprise, Opus 5.6 on Pro+ through Enterprise and off by default for orgs without ZDR due to 30-day safety-classifier retention); adaptive thinking always on (`medium` default effort). No custom-endpoint setup validated here.
 - **Gemini 4 Argon** (Google, October 13, 2026) — `gemini-4-argon`; GA in Copilot (not Pro). No custom-endpoint setup maintained here.
 - **Gemini 4 Carbon** (Google, October 28, 2026; GA November 10, 2026) — `gemini-4-carbon`; GA in Copilot (not Pro); thinking levels `low` / `medium` / `high`. No custom-endpoint setup maintained here.
 - **Gemini 4 Hydrogen** (Google, November 12, 2026) — `gemini-4-hydrogen`; API-only (Google AI Studio and the Gemini API, free tier available) and not in Copilot as of November 13, 2026; thinking levels `low` / `medium` / `high` (default) / `xhigh`. No custom-endpoint setup maintained here.

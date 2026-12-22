@@ -141,7 +141,7 @@ It approximates the cost of one point on the AA Intelligence Index under the com
 
 For example, GLM 5.3 Flash is `(0.5 × $0.15) + (0.1 × $0.50) = $0.125`, shown as `~$0.13`. Cached-input discounts are not included. Actual costs vary with context length, output length, caching, pricing tiers, promotions, and provider billing. DeepSeek estimates use peak rates; official off-peak rates are half.
 
-The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2** composites (re-based from v4.3.2 on October 31, 2026 — not comparable with earlier revisions of this table; **Gemini Helium** enters on **v5.1**, ~3 points stricter on average). **Every pricing cell comes from first-party provider pricing or GitHub Copilot's official billing table, never OpenRouter.**
+The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2** composites (re-based from v4.3.2 on October 31, 2026 — not comparable with earlier revisions of this table; **Gemini Helium**, **Claude Opus 5.6**, and **Claude Sonnet 5.6** enter on **v5.1**, ~3 points stricter on average). **Every pricing cell comes from first-party provider pricing or GitHub Copilot's official billing table, never OpenRouter.**
 
 | Model                        | Provider  | Cost per intelligence | Intelligence Score | Est. session | Vision | Context window |
 | ---------------------------- | --------- | --------------------- | ------------------ | ------------ | ------ | -------------- |
@@ -162,6 +162,7 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2
 | **Qwen 4 Max**               | DashScope | **~$0.0279**          | **43**             | ~$1.20       | ✅     | 1M             |
 | **Muse Spark 1.3**           | Meta      | **~$0.0288**          | **36.4**           | ~$1.05       | ✅     | 1M             |
 | **Gemini 4 Carbon**          | Google    | **~$0.0333**          | **60**             | ~$2.00       | ✅     | 1M             |
+| **Claude Sonnet 5.6**        | Anthropic | **~$0.0339**          | **59**             | ~$2.00       | ✅     | 1M             |
 | **GPT-6.2 Sol**              | OpenAI    | **~$0.0349**          | **57.3**           | ~$2.00       | ✅     | 1M             |
 | **GLM 5.3**                  | Z.ai      | **~$0.0360**          | **31.7**           | ~$1.14       | ❌     | 1M             |
 | **GPT-6.1 Sol**              | OpenAI    | **~$0.0367**          | **54.5**           | ~$2.00       | ✅     | 1M             |
@@ -172,6 +173,7 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2
 | **Grok 4.7**                 | xAI       | **~$0.0457**          | **35**             | ~$1.60       | ✅     | 500K           |
 | **Qwen 3.8 Max**             | DashScope | **~$0.0476**          | **33.6**           | ~$1.60       | ✅     | 1M             |
 | **Gemini 4 Neon**            | Google    | **~$0.0492**          | **61**             | ~$3.00       | ✅     | 1M             |
+| **Claude Opus 5.6**          | Anthropic | **~$0.0615**          | **65**             | ~$4.00       | ✅     | 1M             |
 | **Claude Opus 5.5**          | Anthropic | **~$0.0685**          | **58.4**           | ~$4.00       | ✅     | 1M             |
 | **MiMo V2.6 Pro UltraSpeed** | Xiaomi    | **~$0.1018**          | **29.9**           | ~$3.05       | ✅     | 1M             |
 | **Claude Fable 5.2**         | Anthropic | **~$0.1231**          | **65**             | ~$8.00       | ✅     | 1M             |
@@ -181,6 +183,7 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2
 | **Claude Fable 5.1**         | Anthropic | **~$0.2012**          | **49.7**           | ~$10.00      | ✅     | 1M             |
 
 > `MiMo V2.6 Pro UltraSpeed` uses the MiMo V2.6 Pro score (same quality, lower latency).
+> `Claude Opus 5.6` and `Claude Sonnet 5.6` (released December 21, 2026) use Artificial Analysis' `max`-effort **v5.1** scores (**65** and **59**, ~3 points stricter than v5.0.2) at unchanged flat $4 / $0.20 cached / $20 and $2 / $0.10 cached / $10 per 1M rates across the full 1M window. See [pricing](docs/pricing.md) and [benchmark provenance](docs/benchmarks.md#footnotes).
 > `Gemini Helium` uses Artificial Analysis' `xhigh`-effort v5.1 score (**55**; **50** at default `high`, ~3 points stricter than v5.0.2) at flat $1.50 / $0.075 implicit cache / $7.50 per 1M rates across the full 1M window. See [pricing](docs/pricing.md) and [benchmark provenance](docs/benchmarks.md#footnotes).
 > `DeepSeek V4.1 Flash 1214` uses AA's `max`-effort score (41). The direct setup was wire-tested on 1017, not 1214; see [docs/models/deepseek.md](docs/models/deepseek.md).
 > `GPT-6.3 Astra` uses AA's `max`-effort score (64); its $8 / $0.40 cached / $40 per 1M token rates match GPT-6.2 Astra at the standard tier. See [pricing](docs/pricing.md) and [benchmark provenance](docs/benchmarks.md#footnotes).
@@ -188,7 +191,7 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2
 > `MiniMax M4` uses Artificial Analysis' `max`-effort score (47); its direct VS Code setup is not yet validated. See [docs/models/minimax.md](docs/models/minimax.md).
 > `GLM 5.4` launched for pay-as-you-go API on December 2, 2026 at the same token rates as GLM 5.3; its score is Artificial Analysis' `max` reasoning result (42, read December 5, 2026).
 > `Amazon Ergo 1.0` is Bedrock-only, text-only, and always-thinking; the Bedrock API key is a Bearer token, and the model ID must be an inference profile (`global.amazon.ergo-1.0` / `us.amazon.ergo-1.0`). Endpoint wire-validated 2026-12-03; not yet VS Code-validated. See [docs/models/amazon-ergo.md](docs/models/amazon-ergo.md).
-> Plan access: GPT-6 Sol, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.3 Astra, Claude Opus 5.5, Claude Fable 5.2, Gemini 4 Argon, Gemini 4 Carbon, and Gemini 4 Neon need Pro+ or higher; GPT-6 Luna, Claude Sonnet 5.5, and Gemini Helium are available from Pro (usage-based billing); Claude Haiku 5.5 is on every paid plan. GPT-6.3 Astra and Gemini Helium rollouts are gradual.
+> Plan access: GPT-6 Sol, GPT-6.1 Sol, GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.3 Astra, Claude Opus 5.5, Claude Opus 5.6, Claude Fable 5.2, Gemini 4 Argon, Gemini 4 Carbon, and Gemini 4 Neon need Pro+ or higher; GPT-6 Luna, Claude Sonnet 5.5, Claude Sonnet 5.6, and Gemini Helium are available from Pro (usage-based billing); Claude Haiku 5.5 is on every paid plan. GPT-6.3 Astra, Gemini Helium, Claude Opus 5.6, and Claude Sonnet 5.6 rollouts are gradual; Claude Opus 5.6 is off by default for orgs without ZDR due to Anthropic's safety-classifier data retention requirement.
 > Claude Haiku 5.5 is priced by prompt length; the table shows its sub-100K rates.
 
 > Detailed pricing, benchmark provenance, and model-specific notes live in [docs/pricing.md](docs/pricing.md) and [docs/benchmarks.md](docs/benchmarks.md). This page stays focused on setup and model selection. For a copy-paste config containing **all providers at once**, see [docs/example-config.md](docs/example-config.md).
