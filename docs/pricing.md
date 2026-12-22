@@ -1,6 +1,6 @@
 # Pricing
 
-> **Last updated:** December 19, 2026.
+> **Last updated:** December 22, 2026.
 
 > **GitHub Copilot bills by AI credits** (usage-based billing since June 1, 2026): every interaction burns credits based on actual token consumption, and agent-mode tasks consume far more than simple Q&A — a Pro+ allowance of 7,000 credits can disappear fast on frontier models. Cheaper alternative models (DeepSeek V4.1 Flash, MiMo, Qwen) are often **5–55× less cost** than the Copilot defaults; the table below shows the exact comparison.
 >
@@ -18,7 +18,7 @@ All prices below are in **USD per 1M tokens** (non-cached). To convert to AI cre
 
 All models are listed together below, sorted by Cost per intelligence ascending (lower is better). Models without a Cost per intelligence are ordered by estimated session cost ascending. Session cost assumes ~10K input + ~2K output tokens per turn, 50 turns.
 
-AA Intelligence Index values use the **v5.0–v5.0.2** scale (with **Gemini Helium** entering on **v5.1**); per-model measurement caveats (thinking level, index version) live in [benchmarks.md](benchmarks.md).
+AA Intelligence Index values use the **v5.0–v5.0.2** scale (with **Gemini Helium**, **Claude Opus 5.6**, and **Claude Sonnet 5.6** entering on **v5.1**); per-model measurement caveats (thinking level, index version) live in [benchmarks.md](benchmarks.md).
 
 | Model                        | Provider  | Cost per intelligence | Intelligence Score | Input (per 1M)                | Cached input                  | Output (per 1M)               | Est. session | Context window |
 | ---------------------------- | --------- | --------------------- | ------------------ | ----------------------------- | ----------------------------- | ----------------------------- | ------------ | -------------- |
@@ -39,6 +39,7 @@ AA Intelligence Index values use the **v5.0–v5.0.2** scale (with **Gemini Heli
 | **Qwen 4 Max**               | DashScope | **~$0.0279**          | **43**             | $1.50                         | $0.075                        | $4.50                         | ~$1.20       | 1M             |
 | **Muse Spark 1.3**           | Meta      | **~$0.0288**          | **36.4**           | $1.25                         | $0.15                         | $4.25                         | ~$1.05       | 1M             |
 | **Gemini 4 Carbon**          | Google    | **~$0.0333**          | **60**             | $2.00                         | $0.10                         | $10.00                        | ~$2.00       | 1M             |
+| **Claude Sonnet 5.6**        | Anthropic | **~$0.0339**          | **59**             | $2.00                         | $0.10                         | $10.00                        | ~$2.00       | 1M             |
 | **GPT-6.2 Sol**              | OpenAI    | **~$0.0349**          | **57.3**           | $2.00                         | $0.10                         | $10.00                        | ~$2.00       | 1M             |
 | **GLM 5.3**                  | Z.ai      | **~$0.0360**          | **31.7**           | $1.40                         | $0.26                         | $4.40                         | ~$1.14       | 1M             |
 | **GPT-6.1 Sol**              | OpenAI    | **~$0.0367**          | **54.5**           | $2.00                         | $0.10                         | $10.00                        | ~$2.00       | 1M             |
@@ -49,6 +50,7 @@ AA Intelligence Index values use the **v5.0–v5.0.2** scale (with **Gemini Heli
 | **Grok 4.7**                 | xAI       | **~$0.0457**          | **35**             | $2.00                         | $0.50                         | $6.00                         | ~$1.60       | 500K           |
 | **Qwen 3.8 Max**             | DashScope | **~$0.0476**          | **33.6**           | $2.00                         | $0.25                         | $6.00                         | ~$1.60       | 1M             |
 | **Gemini 4 Neon**            | Google    | **~$0.0492**          | **61**             | $3.00                         | $0.15                         | $15.00                        | ~$3.00       | 1M             |
+| **Claude Opus 5.6**          | Anthropic | **~$0.0615**          | **65**             | $4.00                         | $0.20                         | $20.00                        | ~$4.00       | 1M             |
 | **Claude Opus 5.5**          | Anthropic | **~$0.0685**          | **58.4**           | $4.00                         | $0.20                         | $20.00                        | ~$4.00       | 1M             |
 | **MiMo V2.6 Pro UltraSpeed** | Xiaomi    | **~$0.1018**          | **29.9**           | $4.35                         | $0.036                        | $8.70                         | ~$3.05       | 1M             |
 | **Claude Fable 5.2**         | Anthropic | **~$0.1231**          | **65**             | $8.00                         | $0.20                         | $40.00                        | ~$8.00       | 1M             |
@@ -64,6 +66,7 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - **DeepSeek:** 1214 retains 1017's rates. Peak rates apply 01:00–04:00 and 06:00–10:00 UTC on weekdays excluding Chinese public holidays; off-peak rates are half. Its AA score is 41 at `max` effort; cost per intelligence is ~$0.27 ÷ 41. The direct VS Code setup is not yet validated on 1214; see [deepseek.md](models/deepseek.md).
 > - **MiMo:** cache-miss rates shown; a Token Plan subscription with discounted rates is also available.
 > - **Anthropic:** cache reads and writes are billed separately. Haiku 5.5 is the only Claude model with prompt-length tiering (≤100K rates shown); Fast mode is $8 / $40 per 1M.
+> - **Claude Opus 5.6 / Sonnet 5.6:** released December 21, 2026 at the same flat token rates as Opus 5.5 / Sonnet 5.5 across the full 1M window (128K max output; Batch API 50% off; cache reads at 0.05× input, 5m/1h cache writes at 1.25×/2× input — Opus 5.6: $5 / $8, Sonnet 5.6: $2.50 / $4). Opus 5.6 Fast mode (up to 2.5× speed) is $8 / $40 per 1M (live on Google Cloud; coming to native Claude Platform); Sonnet 5.6 has no Fast mode. Both always think (`medium` default effort; `low`–`max`). In GitHub Copilot, Sonnet 5.6 is GA on Pro through Enterprise (default enablement), while Opus 5.6 is GA on Pro+ through Enterprise and requires 30-day data retention for safety classifiers (off by default for orgs without ZDR). Their AA scores (**65** and **59**) are at `max` effort on Intelligence Index v5.1; AA measures both as very verbose at `max` (199k and 221k output tokens/task vs a 59.5k median), though `xhigh` / `high` cut task cost sharply — see [benchmark provenance](benchmarks.md#footnotes).
 > - **OpenAI:** GPT-6 Sol, GPT-6.1 Sol, GPT-6.2 Sol, and Luna bill cache writes at 1.25× input; requests over 272K input cost 2× input and cache rates with 1.5× output. For GPT-6.2 Sol, that means $4 input / $0.20 cached input / $5 cache write / $15 output per 1M on long-context requests, versus $2 / $0.10 / $2.50 / $10 at the standard tier. The session estimate excludes cache writes and assumes each turn remains in the standard tier. GPT-6.2 Astra's cached input is 60% off GPT-6 Astra's.
 > - **GPT-6.3 Astra:** OpenAI and Copilot both charge $8 input / $0.40 cached input / $10 cache write / $40 output per 1M tokens at ≤272K input per request. Above 272K, those rates are $16 / $0.80 / $20 / $60. The ~$8 session estimate excludes caching and cache writes and assumes each turn stays in the standard tier. Copilot access requires Pro+, Max, Business, or Enterprise, with gradual rollout. Its AA score is 64 at `max` effort; see [benchmark provenance](benchmarks.md#footnotes).
 > - **GPT-6.2 Sol:** The existing pricing row is unchanged after checking [OpenAI](https://developers.openai.com/api/docs/models/gpt-6.2-sol) and [Copilot](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing) on December 6, 2026. Its 57.3 AA score is at `max` effort; Zapier's AutomationBench result is 41.2% at `high`. See [benchmark provenance](benchmarks.md#footnotes).
@@ -79,7 +82,7 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - Artificial Analysis measures several models as very verbose (Qwen 4 Max: 127M output tokens on its Intelligence Index run vs a 65.4M median), so real sessions can cost more than the modeled token counts.
 > - For typical Copilot chat usage (short-to-medium prompts), you'll almost always fall in the lowest pricing tier.
 
-> Prices last broadly verified: December 3, 2026; MiniMax M4 verified December 5, GPT-6.2 Sol verified December 6, GPT-6.3 Astra verified December 12, DeepSeek verified December 16, and Gemini Helium verified December 19, 2026. Always check the official pages for the latest rates:
+> Prices last broadly verified: December 3, 2026; MiniMax M4 verified December 5, GPT-6.2 Sol verified December 6, GPT-6.3 Astra verified December 12, DeepSeek verified December 16, Gemini Helium verified December 19, and Claude Opus 5.6 / Sonnet 5.6 verified December 22, 2026. Always check the official pages for the latest rates:
 >
 > - [GitHub Copilot models & pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)
 > - [Amazon Bedrock Ergo pricing](https://aws.amazon.com/products/ergo/pricing/)
@@ -101,6 +104,11 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - [OpenAI GPT-6.1 Terra API details](https://developers.openai.com/api/docs/models/gpt-6.1-terra)
 > - [GitHub Copilot GPT-6.1 Terra release](https://github.blog/changelog/2026-10-26-gpt-6-1-terra-in-github-copilot)
 > - [Anthropic (Claude) pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+> - [Anthropic Claude Opus 5.6 and Sonnet 5.6 announcement](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)
+> - [Anthropic Opus 5.6 API docs](https://platform.claude.com/docs/en/models/opus-5-6/overview)
+> - [Anthropic Sonnet 5.6 API docs](https://platform.claude.com/docs/en/models/sonnet-5-6/overview)
+> - [GitHub Copilot Claude Opus 5.6 and Sonnet 5.6 release](https://blog.github.com/changelog/2026-12-21-claude-opus-5-6-and-claude-sonnet-5-6-in-github-copilot/)
+> - [Artificial Analysis Claude Opus 5.6](https://artificialanalysis.ai/models/claude-opus-5-6) and [Claude Sonnet 5.6](https://artificialanalysis.ai/models/claude-sonnet-5-6)
 > - [Anthropic Claude Fable 5.2 announcement](https://www.anthropic.com/claude-fable-and-mythos-5-2)
 > - [GitHub Copilot Claude Fable 5.2 release](https://github.blog/changelog/2026-11-09-claude-fable-5-2-in-github-copilot)
 > - [Artificial Analysis Claude Fable 5.2](https://artificialanalysis.ai/models/claude-fable-5-2)
