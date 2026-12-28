@@ -38,6 +38,8 @@ That's it. No code, no servers to manage (unless the model specifically needs th
 
 > **Yes (tools)** = proxy recommended for agent/tool loops; plain chat works direct (see the setup guide). **Yes (required)** = the direct path fails, so the proxy is mandatory.
 
+> **DeepSeek:** A missing-reasoning error has been reported with thinking enabled. See the [unverified workaround](docs/models/deepseek.md#troubleshooting).
+
 ## Setup
 
 ### 0. Know which harness you are on

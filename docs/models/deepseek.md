@@ -1,23 +1,23 @@
 # DeepSeek V4.1 Flash — VS Code Custom Endpoint Setup Guide
 
-> **TL;DR — Direct setup (no proxy).** DeepSeek's OpenAI-compatible Chat Completions endpoint is `https://api.deepseek.com/v1/chat/completions`. The `deepseek-flash` alias now serves **V4.1-Flash-1214**; existing configuration need not change, but this build's VS Code compatibility has not been revalidated.
+> **TL;DR — Direct setup (no proxy).** DeepSeek's OpenAI-compatible Chat Completions endpoint is `https://api.deepseek.com/v1/chat/completions`. The `deepseek-flash` alias now serves **V4.1-Flash-1214**. A user reported a missing-reasoning error with thinking enabled; the [non-thinking workaround](#troubleshooting) has not yet been verified in VS Code.
 >
-> **Wire-validated 2026-11-14 on 1017**, not 1214, against the live DeepSeek API by replaying the request shapes VS Code 1.146 sends. These included a streamed 128-tool agent loop and a tool follow-up. The picker/UI pass was **not** repeated. DeepSeek now [documents](https://api-docs.deepseek.com/guides/thinking_mode/#tool-calls) reasoning-history replay as required with tools; behavior on 1214 remains unverified. See [harness research § 9](../research/vscode-1.146-copilot-harness.md#9-phase-3-live-provider-validation-2026-11-13) for general setup steps.
+> **Wire-validated 2026-11-14 on 1017**, not 1214, against the live DeepSeek API by replaying the request shapes VS Code 1.146 sends. These included a streamed 128-tool agent loop and a tool follow-up. The picker/UI pass was **not** repeated. DeepSeek now [documents](https://api-docs.deepseek.com/guides/thinking_mode/#tool-calls) reasoning-history replay as required with tools. See [harness research § 9](../research/vscode-1.146-copilot-harness.md#9-phase-3-live-provider-validation-2026-11-13) for general setup steps.
 >
 > **Billing:** Pay-as-you-go with peak/off-peak rates (see [pricing](#current-api-pricing)). There is also a [DeepSeek for Copilot Chat extension](https://marketplace.visualstudio.com/items?itemName=Vizards.deepseek-v4-for-copilot) route, which is the only way to get reasoning visibility and the `activate_*` tool-list preflight — see [the extension route](#alternative-the-deepseek-copilot-chat-extension).
 
 ## At a Glance
 
-| Field            | Value                                                                  |
-| ---------------- | ---------------------------------------------------------------------- |
-| Recommendation   | **Direct — no proxy**; 1017 wire-validated, 1214 not yet validated     |
-| Vision           | ✅ Yes on `deepseek-flash`; ❌ on `deepseek-v4-pro` (text-only)        |
-| Tool calling     | ✅ Yes — use `tool_choice: "auto"` (or omit it) while thinking is on   |
-| Context          | 1,048,576                                                              |
-| Max output       | 393,216 (API cap); the config below declares 131,072                   |
-| Supported config | `modelOptions` sampling + `supportsReasoningEffort` + `thinking: true` |
-| Endpoint         | `https://api.deepseek.com/v1/chat/completions`                         |
-| Auth             | `Authorization: Bearer $DEEPSEEK_API_KEY`                              |
+| Field            | Value                                                                          |
+| ---------------- | ------------------------------------------------------------------------------ |
+| Recommendation   | **Direct — no proxy**; 1214 tool-history error reported, workaround unverified |
+| Vision           | ✅ Yes on `deepseek-flash`; ❌ on `deepseek-v4-pro` (text-only)                |
+| Tool calling     | ✅ Yes — use `tool_choice: "auto"` (or omit it) while thinking is on           |
+| Context          | 1,048,576                                                                      |
+| Max output       | 393,216 (API cap); the config below declares 131,072                           |
+| Supported config | `modelOptions` sampling + `supportsReasoningEffort` + `thinking: true`         |
+| Endpoint         | `https://api.deepseek.com/v1/chat/completions`                                 |
+| Auth             | `Authorization: Bearer $DEEPSEEK_API_KEY`                                      |
 
 ### Models
 
@@ -63,7 +63,7 @@
       "maxInputTokens": 917504,
       "maxOutputTokens": 131072,
       "modelOptions": { "temperature": 1, "top_p": 0.95 },
-      "supportsReasoningEffort": ["low", "high", "max"],
+      "supportsReasoningEffort": ["none", "low", "high", "max"],
       "reasoningEffortFormat": "chat-completions",
       "thinking": true
     }
@@ -74,6 +74,8 @@
 > **Name the provider something other than `DeepSeek`.** If the DeepSeek Copilot extension is installed, an identical provider name hides your custom endpoint behind that extension's picker group. `DeepSeek API` avoids the collision.
 
 > **Context budget:** `917504 + 131072 = 1048576`, the DeepSeek window (input and output combined). Only raise `maxInputTokens` by lowering `maxOutputTokens`.
+
+> **Reasoning effort:** The list advertises `none` but does not select it. VS Code has rejected `none` in the provider-level `settings.deepseek-flash.reasoningEffort` field despite this list. See [Troubleshooting](#troubleshooting) before trying the unverified picker workaround.
 
 > **`apiKey` must be non-empty** — the file's schema enforces `minLength: 1`, so `"apiKey": ""` shows _String is shorter than the minimum length of 1_. Use the `${input:...}` placeholder shown above and fill it through the UI (below), which rewrites it to a `${input:chat.lm.secret.<id>}` keychain reference.
 
@@ -86,7 +88,7 @@
 
 ## Notes
 
-The measurements below are from **1017 on 2026-11-14** and are not validation of 1214. In particular, re-test streaming, tool loops, reasoning replay, and parallel calls before relying on them.
+Unless otherwise noted, the measurements below are from **1017 on 2026-11-14** and are not validation of 1214. In particular, re-test streaming, tool loops, reasoning replay, and parallel calls before relying on them.
 
 - **Use the documented model IDs `deepseek-flash` and `deepseek-v4-pro`.** The human-readable build label is not the API ID. DeepSeek also accepts two retired Flash aliases, but recommends `deepseek-flash` for 1214.
 - **Use `tool_choice: "auto"` while thinking is on.** `required` and named-tool `tool_choice` returned **HTTP 400 `Thinking mode does not support this tool_choice`** on 1017; the [current API reference](https://api-docs.deepseek.com/api/create-chat-completion/) still documents this restriction. VS Code sends `auto` in this repo's captures. The API also supports `none`, which disables tool calling.
@@ -94,7 +96,7 @@ The measurements below are from **1017 on 2026-11-14** and are not validation of
 - **`reasoning_effort` measurably changes depth.** On a multi-step change-counting task, three runs each produced ≈1,463 reasoning tokens at `low`, ≈1,644 at `high`, and ≈3,253 at `max`. `low` also answered **wrong** (4 instead of 24) while `high`/`max` were correct — prefer `high` or `max` for coding and agent work.
 - **Sampling:** on 1017, `temperature` accepted `0`, `1`, and `1.5`, `top_p` had to be in `(0, 1.0]`, and `n` had to be exactly `1`. The [current API docs](https://api-docs.deepseek.com/guides/thinking_mode/) say temperature has no effect in thinking mode; Flash's `top_p` is clamped to at least `0.95` in thinking mode and fixed at `1.0` otherwise. Presence and frequency penalties are deprecated and ineffective.
 - **Output caps:** `max_tokens` valid range is `[1, 393216]`; `max_completion_tokens` is also accepted, and sending both together is fine. On 1.146 `maxOutputTokens` reaches the wire as `max_completion_tokens` only for `thinking: true` entries — which this block is.
-- **Reasoning replay is a compatibility risk.** A 1017 tool-loop follow-up returned 200 with and without `reasoning_content` on the assistant tool-call message. However, the [current thinking-mode guide](https://api-docs.deepseek.com/guides/thinking_mode/#tool-calls) requires full replay of prior reasoning on requests carrying `tools` and warns of HTTP 400 otherwise. Do not assume the old result applies to 1214; verify the VS Code harness replays the required history.
+- **Reasoning replay is a compatibility risk.** A 1017 tool-loop follow-up returned 200 with and without `reasoning_content` on the assistant tool-call message. However, the [current thinking-mode guide](https://api-docs.deepseek.com/guides/thinking_mode/#tool-calls) requires full replay of prior reasoning on requests carrying `tools` and warns of HTTP 400 otherwise. A user reported this error on 2026-12-29 using the direct `deepseek-flash` endpoint with high effort. No outbound request was captured, so the exact missing history and responsible component are unknown.
 - **Streaming includes everything VS Code needs:** `reasoning_content` deltas, `tool_calls` deltas, `finish_reason`, and a usage chunk when `stream_options.include_usage` is set.
 - **Vision accepts data URLs only in practice.** A base64 `data:image/png;…` URL was read correctly on `deepseek-flash` ("Red" for a solid red image); a public HTTPS image URL failed with `Failed to download image from …`. `deepseek-v4-pro` accepts the image field but is text-only and answers as if no image was sent.
 - **Only four message roles exist:** `system`, `user`, `assistant`, `tool`. A `developer` role returns **HTTP 422** (`unknown variant 'developer'`). VS Code sends exactly the four supported roles, so this is a constraint for non-VS Code clients, not for the picker path.
@@ -173,7 +175,7 @@ Recommendation: leave it `true` if you use **agent mode or MCP tools** with Deep
 5. **`top_p` / `n` rejected** — `top_p` must be in `(0, 1.0]` and `n` must be exactly `1`.
 6. **Image ignored** — use `deepseek-flash` (not the text-only `deepseek-v4-pro`) and attach a base64 data URL; public image URLs fail with `Failed to download image from …`.
 7. **422 `unknown variant 'developer'`** — a non-VS Code client sent a `developer` role. Only `system`, `user`, `assistant`, and `tool` are accepted.
-8. **400 during a thinking-mode tool loop** — check whether the client replays all prior `reasoning_content` as required by the [current provider guidance](https://api-docs.deepseek.com/guides/thinking_mode/#tool-calls). The 1017 observation without replay does not validate 1214.
+8. **400 `reasoning_content ... must be passed back to the API`** — DeepSeek requires previous assistant reasoning in requests carrying `tools`, even for previous assistant turns without tool calls. The error may appear inside a 502 retry message. As an **unverified workaround**, the config above advertises `none` for selection in a model effort picker; start a new chat and verify that the outgoing request actually contains `"reasoning_effort": "none"`. Disabling thinking may reduce answer quality. VS Code reported that `settings.deepseek-flash.reasoningEffort: "none"` was invalid (accepted values: `low`, `high`, `max`) even with `none` in the model's advertised list; omit that provider-level setting if this occurs. A picker selection or a Copilot-harness `thinkingLevel` of `none` is not proof that the wire value is sent. `thinking: true` is VS Code metadata, not a provider request-body toggle, and `requestBody` is dropped on VS Code 1.146. To retain thinking, the client must replay the required history; see the [provider guidance](https://api-docs.deepseek.com/guides/thinking_mode/#tool-calls).
 
 ### Extension route
 
