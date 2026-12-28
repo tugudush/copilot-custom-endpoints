@@ -16,6 +16,8 @@ Here's a complete, real-world `chatLanguageModels.json` that combines **the `cus
 
 > **Note:** The live config points Qwen at the local proxy (`:3458`) and MiMo at the local proxy (`:3459`). The proxies manage thinking dynamically, so no thinking-related configuration belongs in this file.
 
+> **DeepSeek:** The example advertises `none` but does not select it. VS Code has rejected `none` in the provider-level `reasoningEffort` setting; for details and the unverified picker workaround, see [troubleshooting](models/deepseek.md#troubleshooting).
+
 ```json
 [
   {
@@ -197,7 +199,7 @@ Here's a complete, real-world `chatLanguageModels.json` that combines **the `cus
         "maxInputTokens": 917504,
         "maxOutputTokens": 131072,
         "modelOptions": { "temperature": 1, "top_p": 0.95 },
-        "supportsReasoningEffort": ["low", "high", "max"],
+        "supportsReasoningEffort": ["none", "low", "high", "max"],
         "reasoningEffortFormat": "chat-completions",
         "thinking": true
       }
