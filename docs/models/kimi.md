@@ -1,48 +1,45 @@
 # Kimi (Moonshot) — VS Code Custom Endpoint Setup Guide
 
-> **TL;DR — Recommended: Proxy (required).** Kimi K3.1 Pro and K3.2 Flash need the local proxy. Both are always-thinking and use `reasoning_effort` (not the `thinking` parameter) while the proxy enforces Kimi's fixed sampling constraints. Direct VS Code → Moonshot fails on both plain chat and tool turns — re-probed live on 2026-11-23, still true on VS Code 1.147 (see [Notes](#notes)).
+> **TL;DR — Direct for K3.2 Flash (no proxy needed) on VS Code 1.151+.** On **VS Code 1.151.1** (re-verified 2026-12-31), entries with `"thinking": true` no longer send `temperature`, and Moonshot now accepts omitted `temperature`/`top_p` and tool follow-ups without `reasoning_content` — so **Kimi K3.2 Flash** works **directly** against `https://api.moonshot.ai/v1/chat/completions` with zero local servers. **K3.1 Pro** also works direct on 1.151.1 if `modelOptions.top_p` stays `0.95` (its `top_p` is still server-locked). The **local proxy is now optional** — only needed for K2.x tool-turn thinking suppression or custom rewrites.
 >
-> **🆕 Kimi K3.2 Flash** (released December 21, 2026) is Moonshot's first Flash-tier model — 1M context, native image + video input, always-thinking with five `reasoning_effort` levels (`low` / `medium` / `high` / `xhigh` / `max`, default `max`), and flat **$0.30 / $0.006 cached / $1.20** per 1M pricing. AA Intelligence Index **44** at `max` effort (v5.1.1) — level with K3.1 Pro's launch score — but very verbose at `max` (297K output tokens per AA task vs 81K for K3.1 Pro), so use `high` or lower for everyday work. Runs through the same local proxy; not yet wire-tested or validated in VS Code.
+> **Primary model: Kimi K3.2 Flash** (`kimi-k3.2-flash`, released December 21, 2026) — Moonshot's first Flash-tier model: 1M context, native image + video input, five `reasoning_effort` levels (`low` / `medium` / `high` / `xhigh` / `max`, server default `max`), and flat **$0.30 / $0.006 cached / $1.20** per 1M pricing. AA Intelligence Index **44** at `max` (v5.1.1) — but very verbose at `max` (297K output tokens per AA task vs 81K for K3.1 Pro), so use **`high` or `low`** for everyday work. **Live-validated in VS Code 1.151.1 on 2026-12-31** (chat + multi-step tool loop, HTTP 200, `reasoning_effort` forwarded).
 >
-> **Kimi K3.1 Pro** (released October 23, 2026) remains the flagship — a 3T-class model with 1M context and AA Intelligence Index **46** (v5.0.2). Always-thinking with `reasoning_effort` `low` / `high` / `max` (default `max`). Open weights promised by November 4, 2026.
+> **Kimi K3.1 Pro** (released October 23, 2026) remains the flagship — 3T class, 1M context, AA Intelligence Index **46** (v5.0.2), `reasoning_effort` `low` / `high` / `max` (default `max`). Use it as the orchestrator for hard planning and review while K3.2 Flash handles execution.
 >
-> **🆕 Alternative:** On the **Kimi Coding tier** (`kimi.com/code/console`), the [**Moonshot LM Provider**](https://marketplace.visualstudio.com/items?itemName=DenizhanDaklr.kimi-lm-provider) extension offers zero-proxy setup with reasoning visibility. **Not compatible with Pay-as-You-Go** keys from `platform.kimi.ai`. See [the extension comparison](../research/kimi-vscode-extension.md).
+> **Alternative extension:** On the **Kimi Coding tier** (`kimi.com/code/console`), the [**Moonshot LM Provider**](https://marketplace.visualstudio.com/items?itemName=DenizhanDaklr.kimi-lm-provider) extension offers zero-proxy setup with reasoning visibility. **Not compatible with Pay-as-You-Go** keys from `platform.kimi.ai`. See [the extension comparison](../research/kimi-vscode-extension.md).
 
 ## At a Glance
 
-| Field          | Value                                                                                          |
-| -------------- | ---------------------------------------------------------------------------------------------- |
-| Recommendation | **Proxy required** (local on `:3457`) — direct VS Code → Moonshot fails (re-probed 2026-11-23) |
-| Billing        | **Pay-as-You-Go only** — no subscription                                                       |
-| Vision         | ✅ Yes                                                                                         |
-| Tool calling   | ✅ Yes                                                                                         |
-| Context        | _see Models table_                                                                             |
-| Max output     | _see Models table_                                                                             |
-| Endpoint       | `https://api.moonshot.ai/v1/chat/completions`                                                  |
-| Proxy endpoint | `http://127.0.0.1:3457/v1/chat/completions`                                                    |
-| Auth           | `Authorization: Bearer $KIMI_API_KEY`                                                          |
+| Field          | Value                                                                                                                            |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Recommendation | **Direct (no proxy)** for K3.2 Flash and K3.1 Pro on VS Code 1.151.1+; proxy optional (see [Local Proxy](#local-proxy-optional)) |
+| Billing        | **Pay-as-You-Go only** — no subscription                                                                                         |
+| Vision         | ✅ Yes (text + image; video via API `ms://<file-id>` or base64)                                                                  |
+| Tool calling   | ✅ Yes                                                                                                                           |
+| Context        | 1M (`1,048,576` input + output combined)                                                                                         |
+| Max output     | 131072 default (`max_completion_tokens` up to 1,048,576)                                                                         |
+| Endpoint       | `https://api.moonshot.ai/v1/chat/completions`                                                                                    |
+| Proxy endpoint | `http://127.0.0.1:3457/v1/chat/completions` (optional)                                                                           |
+| Auth           | `Authorization: Bearer $KIMI_API_KEY`                                                                                            |
 
-> **Live-validated 2026-11-13** (VS Code 1.146, both harnesses): plain chat plus a multi-step tool loop returned HTTP 200 on both turns through the local proxy, and the follow-up request **replayed
-> `reasoning_content` on the assistant tool-call message** — the first direct evidence of reasoning replay on a custom endpoint.
-> `reasoning_effort: "high"` and `max_completion_tokens: 131072` reached Moonshot. Copilot sends 128 tools and Local sends 57; vision and long-context compaction were not tested. See [harness research § 9](../../research/vscode-1.146-copilot-harness.md#9-phase-3-live-provider-validation-2026-11-13).
+> **Validation record (2026-12-31, VS Code 1.151.1):** K3.2 Flash ran live in VS Code agent chat through the local proxy on `:3457` — plain and tool-enabled turns returned HTTP 200 SSE with `reasoning_effort: "high"` and `max_completion_tokens: 131072` forwarded, and `temperature` was **absent** (`incomingTemperature: null`). Separately, the exact direct-path request shapes below were probed straight against `api.moonshot.ai` (plain chat, `tool_choice: "auto"` tool turns, follow-ups with and without `reasoning_content`, and sampling edge cases) and returned HTTP 200. The direct URL was not separately re-run through the VS Code picker UI. Vision and 1M-context compaction remain untested.
 
 ### Models
 
-| Model                     | Vision | Context | Max output      | Notes                                                                                                                                                       |
-| ------------------------- | ------ | ------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kimi-k3.1-pro`           | ✅ Yes | 1M      | 131072 (1M max) | **Flagship.** 3T class. Always-thinking, uses `reasoning_effort` (not `thinking`). AA Index **46** (v5.0.2).                                                |
-| `kimi-k3.1-pro-highspeed` | ✅ Yes | 1M      | 131072          | 2–3× faster SKU of K3.1 Pro; same capabilities at a higher per-token price.                                                                                 |
-| `kimi-k3.2-flash`         | ✅ Yes | 1M      | 131072 (1M max) | **Flash tier** (Dec 21, 2026). Text, image, and video input. Always-thinking, five effort levels. AA Index **44** at `max` (v5.1.1); very verbose at `max`. |
+| Model                     | Vision | Context | Max output      | Direct on 1.151.1?            | Notes                                                                                                  |
+| ------------------------- | ------ | ------- | --------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `kimi-k3.2-flash`         | ✅ Yes | 1M      | 131072 (1M max) | **Yes** (omit `modelOptions`) | **Primary.** Text, image, video. Five effort levels. `top_p` flexible; AA Index **44** at `max`.       |
+| `kimi-k3.1-pro`           | ✅ Yes | 1M      | 131072 (1M max) | **Yes** (keep `top_p: 0.95`)  | **Flagship.** 3T class. Three effort levels (`low`/`high`/`max`); `top_p` locked at `0.95`. AA **46**. |
+| `kimi-k3.1-pro-highspeed` | ✅ Yes | 1M      | 131072          | Same as K3.1 Pro              | 2–3× faster SKU of K3.1 Pro; same capabilities at a higher per-token price.                            |
 
-> This guide documents the K3.1 Pro and K3.2 Flash setups. Deprecated K2 ids (`kimi-k2-0905-preview`, `kimi-k2-turbo-preview`, `kimi-k2-thinking`, etc.) were discontinued May 25, 2026, and Moonshot plans to retire the remaining K2 series by the end of December 2026.
+> Deprecated K2 ids (`kimi-k2-0905-preview`, `kimi-k2-turbo-preview`, `kimi-k2-thinking`, etc.) were discontinued May 25, 2026, and Moonshot plans to retire the remaining K2 series by the end of December 2026. K2.5/K2.6 still benefit from the proxy on tool turns.
 
-## Quick Start
+## Quick Start (Direct — No Proxy)
 
-1. **Start the proxy** — `npm run proxy:kimi` (or `npx copilot-custom-endpoint kimi` standalone).
-2. **Edit `chatLanguageModels.json`** — add the Kimi block below (it declares both K3.1 Pro and K3.2 Flash).
-3. **Set your Moonshot API key** via Command Palette → **Chat: Manage Language Models**.
-4. **Configure the Utility Small Model** — Open Settings → search **"Chat: Utility Small Model"** → pick your fastest model (e.g., DeepSeek V4.1 Flash or MiMo V2.6 Flash). [Why?](../../README.md#4-configure-the-utility-small-model)
-5. **Restart VS Code** and pick "Kimi K3.1 Pro" or "Kimi K3.2 Flash".
+1. **Edit `chatLanguageModels.json`** — add the Kimi block below (K3.2 Flash primary, K3.1 Pro included). **No proxy needs to be running.**
+2. **Set your Moonshot API key** via Command Palette → **Chat: Manage Language Models** (paste into **Kimi → Update API Key**).
+3. **Keep Copilot's utility models** (with a GitHub Copilot token, VS Code uses them automatically). Only if you run BYOK without Copilot sign-in, set **Chat: Utility Model** / **Chat: Utility Small Model** to a non-Kimi model — the harness's BYOK utility path sends `temperature: 0.1`, which Moonshot rejects. [Why?](../../README.md#4-configure-the-utility-small-model)
+4. **Restart VS Code** and pick **Kimi K3.2 Flash**. Open **Thinking Effort** and pick `high` (recommended) or `low` — avoid leaving it on `max` for routine tasks.
 
 ## Setup
 
@@ -62,11 +59,10 @@
   "apiType": "chat-completions",
   "models": [
     {
-      "id": "kimi-k3.1-pro",
-      "name": "Kimi K3.1 Pro (Custom Endpoint)",
-      "url": "http://127.0.0.1:3457/v1/chat/completions",
-      "modelOptions": { "temperature": 1, "top_p": 0.95 },
-      "supportsReasoningEffort": ["low", "high", "max"],
+      "id": "kimi-k3.2-flash",
+      "name": "Kimi K3.2 Flash",
+      "url": "https://api.moonshot.ai/v1/chat/completions",
+      "supportsReasoningEffort": ["low", "medium", "high", "xhigh", "max"],
       "reasoningEffortFormat": "chat-completions",
       "thinking": true,
       "toolCalling": true,
@@ -76,11 +72,11 @@
       "maxOutputTokens": 131072
     },
     {
-      "id": "kimi-k3.2-flash",
-      "name": "Kimi K3.2 Flash (Custom Endpoint)",
-      "url": "http://127.0.0.1:3457/v1/chat/completions",
-      "modelOptions": { "temperature": 1, "top_p": 0.95 },
-      "supportsReasoningEffort": ["low", "medium", "high", "xhigh", "max"],
+      "id": "kimi-k3.1-pro",
+      "name": "Kimi K3.1 Pro",
+      "url": "https://api.moonshot.ai/v1/chat/completions",
+      "modelOptions": { "top_p": 0.95 },
+      "supportsReasoningEffort": ["low", "high", "max"],
       "reasoningEffortFormat": "chat-completions",
       "thinking": true,
       "toolCalling": true,
@@ -93,26 +89,40 @@
 }
 ```
 
-> **Context budget:** `917504 + 131072 = 1048576`, the K3.1 Pro / K3.2 Flash window (input and output combined). VS Code uses that sum as the model's total context, so only raise `maxInputTokens` by lowering `maxOutputTokens`.
+> **Why no `modelOptions` on K3.2 Flash?** Three reasons on 1.151.1:
+>
+> 1. With `"thinking": true`, VS Code deletes `temperature` from the outgoing request anyway (confirmed in the bundled Copilot extension and in proxy logs), and Moonshot defaults omitted `temperature` to `1`.
+> 2. K3.2 Flash no longer rejects other `top_p` values (live-probed: `top_p: 1` and `0.5` both return 200), so it needs no `top_p` override.
+> 3. In VS Code 1.151.1's Copilot-harness bridge, **any `modelOptions` entry setting `temperature` or `top_p` opts the model out of native Agent Host BYOK** (`bridgeReason: "modelOptions"`) and keeps it on the Local-harness bridge. Omitting `modelOptions` on K3.2 Flash lets it use native Copilot-harness BYOK. (If you run it on the Local bridge, that works too — that's how the 2026-12-31 live test ran.)
+>
+> **Why `modelOptions: { "top_p": 0.95 }` on K3.1 Pro?** K3.1 Pro still returns `400 invalid top_p: only 0.95 is allowed` on other `top_p` values, and when `top_p` is omitted Moonshot defaults to `0.95`. Declaring `top_p: 0.95` explicitly also protects against per-turn option overrides; the trade-off is that it stays on the Local-harness bridge on the Copilot harness.
 
-> **K3.1 Pro note:** `requestBody` is **not forwarded** on VS Code 1.146 (measured on both harnesses), so `max_tokens` and a `reasoning_effort` entry in the config have no effect. `modelOptions` handles sampling, and the `supportsReasoningEffort` metadata above adds the **Thinking Effort** picker so you can lower effort without editing JSON. K3.1 Pro is always-thinking and very verbose (150M tokens generated on the AA Intelligence Index evaluation versus an 87M median); the API default for `max_completion_tokens` is 131072 and can go up to 1048576, but reasoning tokens inflate response size — monitor usage. Because this entry declares `thinking: true`, `maxOutputTokens` **is** forwarded as `max_completion_tokens` (measured: 131072 reached Moonshot), so lower that value to cap output; entries without the `thinking` metadata do not get this forwarding.
+> **Context budget:** `917504 + 131072 = 1048576`, the K3.2 Flash / K3.1 Pro window (input and output combined). VS Code uses that sum as the model's total context, so only raise `maxInputTokens` by lowering `maxOutputTokens`. Lowering `maxOutputTokens` (e.g. to `65536`, raising `maxInputTokens` to `983040`) is also a good way to bound runaway output length.
 
-> **K3.2 Flash note:** same forwarding caveat — `requestBody` is dropped, `modelOptions` handles sampling, and `supportsReasoningEffort` adds the **Thinking Effort** picker. K3.2 Flash accepts five effort levels (`low` / `medium` / `high` / `xhigh` / `max`, default `max`); Moonshot recommends `low`–`high` for everyday work because `max` overthinks, and AA measured 297K output tokens per task at `max`. It is always-thinking and rejects the `thinking` parameter. The setup is documented from the [K3.2 Flash quickstart](https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart) and has **not** yet been wire-tested through the proxy or validated in VS Code.
+> **Forwarding rules (still true on VS Code 1.151.1):**
+>
+> - `requestBody` is **not forwarded** — do not put `thinking`, `reasoning_effort`, or `max_tokens` in it ([microsoft/vscode#329215](https://github.com/microsoft/vscode/pull/329215) `extra_body` support is still open as of 2026-12-31). The VS Code `thinking: true` flag is **model metadata**: it tells VS Code to omit `temperature`, forward `maxOutputTokens` as `max_completion_tokens`, and return reasoning — it does **not** send a `thinking` field upstream.
+> - `supportsReasoningEffort` + `reasoningEffortFormat: "chat-completions"` adds the **Thinking Effort** picker and sends the chosen level as top-level `reasoning_effort` (live-verified: `reasoning_effort: "high"` reached Moonshot). Levels not in the list are ignored.
 
 ### 2. API key
 
-Kimi is **Pay-as-You-Go only** — no subscription. A single Open Platform API key covers all models. Recharge at `platform.kimi.ai/console`.
+Kimi is **Pay-as-You-Go only** — no subscription. A single Open Platform API key covers all models. Recharge at `platform.kimi.ai/console` (minimum $1).
 
 1. Open the Command Palette (`Ctrl+Shift+P`).
 2. Run **Chat: Manage Language Models**.
 3. Find the **Kimi** group → **Update API Key**.
 4. Paste your Moonshot / Kimi Platform API key.
 
-> **`apiKey` must be non-empty** — the file's schema enforces `minLength: 1`, so `"apiKey": ""` shows _String is shorter than the minimum length of 1_. Use the `${input:...}` placeholder shown above and set it through the Language Models UI, which rewrites it to a `${input:chat.lm.secret.<id>}` keychain reference. Kimi Platform (formerly Moonshot) rebranded to `platform.kimi.ai` in 2026 — `api.moonshot.ai` still resolves and the proxy targets it unchanged.
+> **`apiKey` must be non-empty** — the file's schema enforces `minLength: 1`, so `"apiKey": ""` shows _String is shorter than the minimum length of 1_. Use the `${input:...}` placeholder shown above and set it through the Language Models UI, which rewrites it to a `${input:chat.lm.secret.<id>}` keychain reference. Kimi Platform (formerly Moonshot) rebranded to `platform.kimi.ai` in 2026 — `api.moonshot.ai` still resolves and remains the endpoint used here.
 
-## Local Proxy
+## Local Proxy (Optional)
 
-The `proxy/kimi-proxy.mjs` is **required** for Kimi — K2/K3-family sampling constraints and tool-turn thinking behaviour cannot be satisfied by VS Code's direct path. **Re-probed 2026-11-23:** Moonshot still rejects VS Code's raw sampling (`temperature: 0.1` → 400), and `modelOptions: { "temperature": 1 }` alone is not enough — `top_p: 0.95` must be set too. The snippet above sets both as defense-in-depth, but the proxy stays the recommended (and live-validated) route because K2.x tool turns additionally need a per-turn `thinking: disabled` that no config field can express. See [Quick Start](#quick-start) for the launch command.
+On VS Code 1.151.1, `proxy/kimi-proxy.mjs` is **no longer required for K3.2 Flash or K3.1 Pro** — both work direct with the config above. Keep or start the proxy only if you:
+
+- use legacy **K2.5 / K2.6** models on tool turns (where per-turn `thinking: disabled` is still needed and VS Code can't send it); or
+- want a single fixed `temperature: 1` / `top_p: 0.95` envelope or redacted NDJSON request logs regardless of per-model settings.
+
+Start it with `npm run proxy:kimi` (or `npx copilot-custom-endpoint kimi`), then change the model's `url` to `http://127.0.0.1:3457/v1/chat/completions` (adding `"modelOptions": { "top_p": 0.95 }` is harmless through the proxy).
 
 | Setting      | Value                                                 |
 | ------------ | ----------------------------------------------------- |
@@ -126,48 +136,46 @@ The `proxy/kimi-proxy.mjs` is **required** for Kimi — K2/K3-family sampling co
 
 Set in `.env` at the repo root (the proxy `import 'dotenv/config'` automatically).
 
-| Variable                                    | Default                                       | Purpose                                                 |
-| ------------------------------------------- | --------------------------------------------- | ------------------------------------------------------- |
-| `KIMI_PROXY_PORT`                           | `3457`                                        | Local listen port                                       |
-| `KIMI_UPSTREAM_URL`                         | `https://api.moonshot.ai/v1/chat/completions` | Upstream Moonshot endpoint                              |
-| `KIMI_PROXY_FORCE_TEMPERATURE`              | `1`                                           | Temperature for thinking-mode requests                  |
-| `KIMI_PROXY_FORCE_NON_THINKING_TEMPERATURE` | `0.6`                                         | Temperature when thinking is disabled (tool requests)   |
-| `KIMI_PROXY_FORCE_TOP_P`                    | `0.95`                                        | `top_p` forced into request body                        |
-| `KIMI_PROXY_DISABLE_THINKING_WITH_TOOLS`    | `1`                                           | Force `thinking={"type":"disabled"}` when tools present |
-| `KIMI_PROXY_LOG`                            | `debug_log/kimi-proxy.ndjson`                 | Redacted NDJSON log path                                |
+| Variable                                    | Default                                       | Purpose                                                                  |
+| ------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------ |
+| `KIMI_PROXY_PORT`                           | `3457`                                        | Local listen port                                                        |
+| `KIMI_UPSTREAM_URL`                         | `https://api.moonshot.ai/v1/chat/completions` | Upstream Moonshot endpoint                                               |
+| `KIMI_PROXY_FORCE_TEMPERATURE`              | `1`                                           | Temperature for thinking-mode requests                                   |
+| `KIMI_PROXY_FORCE_NON_THINKING_TEMPERATURE` | `0.6`                                         | Temperature when thinking is disabled (K2 tool requests)                 |
+| `KIMI_PROXY_FORCE_TOP_P`                    | `0.95`                                        | `top_p` forced into request body                                         |
+| `KIMI_PROXY_DISABLE_THINKING_WITH_TOOLS`    | `1`                                           | Force `thinking={"type":"disabled"}` when tools present (K2.5/K2.6 only) |
+| `KIMI_PROXY_LOG`                            | `debug_log/kimi-proxy.ndjson`                 | Redacted NDJSON log path                                                 |
 
 ### What the proxy does
 
 - Forwards your `Authorization` header upstream.
 - Rewrites plain-chat requests to `temperature: 1`, `top_p: 0.95`.
 - For **K2.5 / K2.6**: rewrites tool-enabled requests to `thinking: { type: "disabled" }`, `temperature: 0.6`, `top_p: 0.95`. Tool activity means a `"tool"`-role message in history or a non-default `tool_choice`; a `tools` array alone, or `tool_choice: "none"`, is treated as plain chat.
-- For **K3.1 Pro and K3.2 Flash**: keeps thinking enabled (always-thinking, uses `reasoning_effort`, not `thinking`); rewrites to `temperature: 1`, `top_p: 0.95`. Does **not** inject a `thinking` block — the K3 family rejects it. Every `kimi-k3*` slug is handled this way, including `kimi-k3.1-pro`, `kimi-k3.1-pro-highspeed`, and `kimi-k3.2-flash`.
+- For **K3 models (`kimi-k3*`, including `kimi-k3.2-flash` and `kimi-k3.1-pro`)**: keeps thinking enabled, strips any `thinking` block, forwards `reasoning_effort`, and sets `temperature: 1` / `top_p: 0.95`. (Note: although Moonshot's server now accepts `thinking: disabled` on K3 models — see [Notes](#notes) — the proxy intentionally does not disable K3 thinking.)
 - Preserves streaming responses (SSE).
 - Writes redacted request summaries to `debug_log/kimi-proxy.ndjson`.
 
 ## Notes
 
-- **Kimi K3.2 Flash** (released December 21, 2026) is Moonshot's first Flash-tier model, built for high-volume, latency-sensitive execution and paired with K3.1 Pro as an orchestrator: 1M context (`1,048,576`), native text + image + video input (video via `ms://<file-id>` file ids, same as K3.1 Pro). Always-thinking — chain-of-thought **cannot** be disabled (HTTP 400); `reasoning_effort` supports **five** levels: `low` / `medium` / `high` / `xhigh` / `max` (default `max`). Moonshot recommends `low`–`high` for everyday work because `max` overthinks; AA measured **297K output tokens per Intelligence Index task** at `max` versus 81K for K3.1 Pro. Do **not** send `thinking` — K3.2 Flash does not support it. `tool_choice` supports `auto`, `none`, and `required` (the quickstart uses `required` for the first tool turn). `max_completion_tokens` defaults to 131072 and can go up to 1048576. Sampling is fixed at `temperature=1`, `top_p=0.95`, `n=1`, zero penalties — the proxy's enforced `1` / `0.95` are the only accepted values. AA Intelligence Index **44** at `max` effort (v5.1.1; 41 `xhigh`, 39 `high`, 33 `medium`, 28 `low`). See the [K3.2 Flash quickstart](https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart) and [model parameter reference](https://platform.kimi.ai/docs/api/models-overview).
-- **Kimi K3.1 Pro** (released October 23, 2026) is the current flagship: 3T class, 1M context, with substantially larger post-training compute, open weights promised by November 4, 2026. Always-thinking — chain-of-thought **cannot** be disabled; tune depth with `reasoning_effort` (`low` / `high` / `max`, default `max`). Do **not** send the K2.x `thinking` parameter. `tool_choice` supports `auto`, `required`, and named tools. `max_completion_tokens` defaults to 131072 and can go up to 1048576. Sampling is fixed at `temperature=1`, `top_p=0.95`, `n=1`, `presence_penalty=0`, `frequency_penalty=0` — the proxy's enforced `1` / `0.95` are the only accepted values. Vision supports text + image plus video via `ms://<file-id>` URLs; public image URLs are rejected, so pass base64 or an uploaded file id. See the [K3.1 Pro quickstart](https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart).
-- **Kimi Platform rebranding:** the Kimi Platform (formerly Moonshot) rebranded to `platform.kimi.ai` in 2026 — `api.moonshot.ai` still resolves and the proxy targets it unchanged.
-- **`tool_choice`:** K3.1 Pro and K3.2 Flash support `auto`, `required`, and named tools (K3.2 Flash also documents `none`). The proxy preserves the value and only enforces temperature/top_p.
-- **K3.2 Flash validation status:** the setup above follows Moonshot's published parameters (API docs updated 2026-12-29) but has **not** been wire-tested through the proxy or verified in VS Code. The proxy needs no code change — its `kimi-k3` prefix already covers `kimi-k3.2-flash`.
-- **Direct-path re-probe (2026-11-23):** five one-shot requests against the live `kimi-k3.1-pro` endpoint replaying VS Code's measured request shapes: raw sampling (`temperature: 0.1`, `top_p: 1`) → 400 `invalid temperature: only 1 is allowed` (same with a `tools` array); `modelOptions: { "temperature": 1 }` with `top_p: 1` → 400 `invalid top_p: only 0.95 is allowed`; proxy-equivalent sampling (`temperature: 1`, `top_p: 0.95`) → 200 on both a plain-chat and a tool-shaped turn. VS Code 1.147 (November 18, 2026) added no `requestBody`/`extraBody` passthrough — [microsoft/vscode#329215](https://github.com/microsoft/vscode/pull/329215) is still open — so nothing in the harness transition removes the need for the proxy. Revisit if `extra_body` support ships.
-- **Do not send `thinking`:** K3.1 Pro rejects the legacy K2.x `thinking` parameter — use `reasoning_effort` at the top level of the request body instead.
+- **Kimi K3.2 Flash** (released December 21, 2026): 1M context (`1,048,576`), native text + image + video input (base64 data URLs or `ms://<file-id>` file ids for video via Moonshot's Files API). `reasoning_effort` supports **five** levels: `low` / `medium` / `high` / `xhigh` / `max` (**server default `max`**). Moonshot recommends `low`–`high` for everyday work because `max` overthinks and the model tends to over-explain — specify desired output length/format in prompts when you want terse answers. AA Intelligence Index **44** at `max` (v5.1.1; 41 `xhigh`, 39 `high`, 33 `medium`, 28 `low`). `tool_choice` supports `auto`, `none`, `required` (and named tools). `max_completion_tokens` defaults to 131072 (max 1,048,576). See the [K3.2 Flash quickstart](https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart).
+- **Server behaviour is looser than the published parameter reference (probed 2026-12-31 on `api.moonshot.ai`):**
+  - **Thinking can now be disabled server-side:** `thinking: {"type": "disabled"}` and `reasoning_effort: "none"` both return HTTP 200 with **0 reasoning tokens** on both `kimi-k3.2-flash` and `kimi-k3.1-pro` (contrary to docs' "always-thinking" claim). This is not exposed through VS Code's config because `requestBody` isn't forwarded and `none` isn't in `supportsReasoningEffort`; use `low` in the picker for minimal thinking.
+  - **Tool follow-ups without `reasoning_content` are accepted:** 2026-12-31 probes of assistant tool-call history **without** `reasoning_content` returned HTTP 200 on both K3.2 Flash and K3.1 Pro (no `thinking is enabled but reasoning_content is missing` 400). Replaying `reasoning_content` still helps reasoning continuity; start a new chat when switching models or changing effort mid-thread to avoid mixing chains and invalidating prefix cache.
+- **Sampling constraints (live-probed 2026-12-31):** `temperature` is fixed at `1` (or `0.6` when thinking is disabled) — `temperature: 0.1` or `0.7` still returns `400 invalid temperature: only 1 is allowed for this model`. Omitting `temperature` defaults to `1`. On **K3.2 Flash**, `top_p` is no longer locked (`top_p: 1` and `0.5` returned 200, omitted defaults to `0.95`); on **K3.1 Pro**, `top_p` is still strictly `0.95` (`top_p: 1` and `0.5` returned 400).
+- **Kimi K3.1 Pro** (released October 23, 2026) is the current flagship: 3T class, 1M context, `reasoning_effort` `low` / `high` / `max` (default `max`). `tool_choice` supports `auto`, `none`, `required`, and named tools. Vision accepts base64 data URLs and `ms://<file-id>` URLs. AA Index **46** (v5.0.2). See the [K3.1 Pro quickstart](https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart).
+- **Kimi Platform rebranding:** Kimi Platform (formerly Moonshot) rebranded to `platform.kimi.ai` in 2026 — `api.moonshot.ai` still resolves and is used for inference.
+- **Legacy direct-path history:** before VS Code 1.151, direct VS Code → Moonshot failed because VS Code sent `temperature: 0.1` (last confirmed on VS Code 1.147 on 2026-11-23). The 1.151 change that removes `temperature` for `thinking: true` entries plus Moonshot's relaxed `top_p` / reasoning-history checks on 2026-12-31 are what make direct viable now.
 
 ## Troubleshooting
 
-| Symptom                                                      | Likely cause                                         | Fix                                                           |
-| ------------------------------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------- |
-| "Connection refused" on chat                                 | Proxy not running                                    | `npm run proxy:kimi`                                          |
-| `invalid temperature: only 1 is allowed`                     | Direct path without proxy                            | Use the proxy                                                 |
-| `invalid top_p: only 0.95 is allowed`                        | Direct path, or `modelOptions` missing `top_p: 0.95` | Use the proxy (it forces both values)                         |
-| `thinking is enabled but reasoning_content is missing`       | Tool turn with thinking on                           | Verify `KIMI_PROXY_DISABLE_THINKING_WITH_TOOLS=1`             |
-| `unsupported parameter: thinking` with K3.1 Pro / K3.2 Flash | K3 models don't accept `thinking`                    | Use `reasoning_effort` instead; proxy detects the model       |
-| Reasoning can't be turned off                                | K3.1 Pro / K3.2 Flash always think                   | Set `reasoning_effort` to `low` instead                       |
-| Very long responses or slow turns on K3.2 Flash              | `reasoning_effort` left at the `max` default         | Pick `high`, `medium`, or `low` in the Thinking Effort picker |
-| Model not in VS Code picker                                  | Config not reloaded                                  | Restart VS Code                                               |
-| `tool_choice=required` rejected (K2.x)                       | Model limitation                                     | Use `auto` only for K2.x; K3.1 Pro supports `required`        |
+| Symptom                                            | Likely cause                                                                               | Fix                                                                                                       |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `invalid temperature: only 1 is allowed`           | Request sent a non-1 temperature (entry missing `thinking: true`, or a utility-model call) | Add `"thinking": true` to the model entry; don't point utility models at Kimi (or use the proxy)          |
+| `invalid top_p: only 0.95 is allowed` (K3.1 Pro)   | `top_p` overrode to something other than `0.95` on K3.1 Pro                                | Set `"modelOptions": { "top_p": 0.95 }` (or route through the proxy)                                      |
+| Very long responses or slow turns on K3.2 Flash    | `reasoning_effort` at `max` (server default) or asking for open-ended output               | Pick `high` or `low` in the Thinking Effort picker; specify length/format in the prompt                   |
+| Copilot-harness session shows model via "bridge"   | `modelOptions` has `temperature` or `top_p` (e.g. K3.1 Pro)                                | Expected on 1.151.1 — the Local bridge still works; omit `modelOptions` on K3.2 Flash for native bridging |
+| Model not in VS Code picker                        | Config not reloaded, or key not set via Language Models UI                                 | Run **Chat: Manage Language Models** to set the key, then restart VS Code                                 |
+| "Connection refused" on `:3457` (proxy `url` only) | Using a proxy `url` without the proxy running                                              | Either start `npm run proxy:kimi` or switch `url` to `https://api.moonshot.ai/v1/chat/completions`        |
 
 ## Pricing
 
@@ -175,9 +183,9 @@ For the cross-provider comparison, see [docs/pricing.md](../pricing.md). Moonsho
 
 | Model             | Input (cache miss) | Cached input | Output      |
 | ----------------- | ------------------ | ------------ | ----------- |
-| `kimi-k3.1-pro`   | $2.00 / 1M         | $0.20 / 1M   | $10.00 / 1M |
 | `kimi-k3.2-flash` | $0.30 / 1M         | $0.006 / 1M  | $1.20 / 1M  |
+| `kimi-k3.1-pro`   | $2.00 / 1M         | $0.20 / 1M   | $10.00 / 1M |
 
-> Both models use flat pricing (no tiering by context length), and caching is automatic for repeated prefixes — a 90% discount on cached input for K3.1 Pro and **98%** for K3.2 Flash. Cache writes are billed separately by TTL (5 minutes / 1 hour): for K3.2 Flash, $0.30 / 1M (5m) and $0.60 / 1M (1h) versus $0.30 uncached input. The `kimi-k3.1-pro-highspeed` SKU costs more than K3.1 Pro. Check the [official pricing table](https://platform.kimi.ai/docs/pricing/chat) for current write rates and the Highspeed rate.
+> Both models use flat pricing (no tiering by context length), and caching is automatic for repeated prefixes (5-minute default TTL): cached input is **98% cheaper** on K3.2 Flash ($0.006 vs $0.30) and **90% cheaper** on K3.1 Pro ($0.20 vs $2.00). Cache writes are billed separately by TTL — for K3.2 Flash, $0.30 / 1M (5m) and $0.60 / 1M (1h); switching `reasoning_effort` mid-session invalidates prefix cache hits, so pick your effort level at the start of a conversation. The `kimi-k3.1-pro-highspeed` SKU costs more than K3.1 Pro. Check the [official pricing table](https://platform.kimi.ai/docs/pricing/chat) and [K3.2 Flash pricing page](https://www.kimi.ai/resources/kimi-k3-2-flash-pricing) for current rates.
 >
-> K3.2 Flash's $0.30 / $1.20 rates match DeepSeek V4.1 Flash's peak tier, but its verbosity at `max` effort cuts the real-world savings: AA measured 297K output tokens per task at `max`, so cost per finished task depends heavily on the effort level you pick.
+> K3.2 Flash's $0.30 / $1.20 rates match DeepSeek V4.1 Flash's peak tier, but its verbosity at `max` effort cuts the real-world savings: AA measured 297K output tokens per task at `max` vs 139K at `high` and 65.8K at `low` — so `high` or `low` is where the cost advantage is biggest.

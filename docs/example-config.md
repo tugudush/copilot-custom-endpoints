@@ -55,11 +55,10 @@ Here's a complete, real-world `chatLanguageModels.json` that combines **the `cus
     "apiType": "chat-completions",
     "models": [
       {
-        "id": "kimi-k3.1-pro",
-        "name": "Kimi K3.1 Pro",
-        "url": "http://127.0.0.1:3457/v1/chat/completions",
-        "modelOptions": { "temperature": 1, "top_p": 0.95 },
-        "supportsReasoningEffort": ["low", "high", "max"],
+        "id": "kimi-k3.2-flash",
+        "name": "Kimi K3.2 Flash",
+        "url": "https://api.moonshot.ai/v1/chat/completions",
+        "supportsReasoningEffort": ["low", "medium", "high", "xhigh", "max"],
         "reasoningEffortFormat": "chat-completions",
         "thinking": true,
         "toolCalling": true,
@@ -69,11 +68,11 @@ Here's a complete, real-world `chatLanguageModels.json` that combines **the `cus
         "maxOutputTokens": 131072
       },
       {
-        "id": "kimi-k3.2-flash",
-        "name": "Kimi K3.2 Flash",
-        "url": "http://127.0.0.1:3457/v1/chat/completions",
-        "modelOptions": { "temperature": 1, "top_p": 0.95 },
-        "supportsReasoningEffort": ["low", "medium", "high", "xhigh", "max"],
+        "id": "kimi-k3.1-pro",
+        "name": "Kimi K3.1 Pro",
+        "url": "https://api.moonshot.ai/v1/chat/completions",
+        "modelOptions": { "top_p": 0.95 },
+        "supportsReasoningEffort": ["low", "high", "max"],
         "reasoningEffortFormat": "chat-completions",
         "thinking": true,
         "toolCalling": true,
