@@ -67,6 +67,20 @@ Here's a complete, real-world `chatLanguageModels.json` that combines **the `cus
         "streaming": true,
         "maxInputTokens": 917504,
         "maxOutputTokens": 131072
+      },
+      {
+        "id": "kimi-k3.2-flash",
+        "name": "Kimi K3.2 Flash",
+        "url": "http://127.0.0.1:3457/v1/chat/completions",
+        "modelOptions": { "temperature": 1, "top_p": 0.95 },
+        "supportsReasoningEffort": ["low", "medium", "high", "xhigh", "max"],
+        "reasoningEffortFormat": "chat-completions",
+        "thinking": true,
+        "toolCalling": true,
+        "vision": true,
+        "streaming": true,
+        "maxInputTokens": 917504,
+        "maxOutputTokens": 131072
       }
     ]
   },
@@ -217,6 +231,7 @@ Here's a complete, real-world `chatLanguageModels.json` that combines **the `cus
 > | `qwen3.8-max`                         | 1,000,000         | 131,072           | 868,928          |
 > | `qwen4-max`                           | 1,000,000         | 131,072           | 868,928          |
 > | `kimi-k3.1-pro`                       | 1,048,576         | 131,072           | 917,504          |
+> | `kimi-k3.2-flash`                     | 1,048,576         | 131,072           | 917,504          |
 > | `mimo-v2.6-*`                         | 1,048,576         | 131,072           | 917,504          |
 > | `MiniMax-M3.1-Flash`                  | 1,000,000         | 131,072           | 868,928          |
 > | `glm-5.4`, `glm-5.3`, `glm-5.3-flash` | 1,048,576         | 131,072           | 917,504          |
@@ -226,7 +241,7 @@ Here's a complete, real-world `chatLanguageModels.json` that combines **the `cus
 
 If you only need one provider, jump straight to its setup guide:
 
-- [Kimi K3.1 Pro / K2.6 / K2.7 Code](models/kimi.md)
+- [Kimi K3.1 Pro / K3.2 Flash / K2.6 / K2.7 Code](models/kimi.md)
 - [Qwen 3.8 Max / Qwen 4 Max](models/qwen.md)
 - [Xiaomi MiMo (V2.6 Pro / Flash / Pro UltraSpeed)](models/mimo.md)
 - [MiniMax M3.1 Flash](models/minimax.md)

@@ -17,7 +17,8 @@ import { rewriteKimi } from '../lib/kimi-rewrite.mjs'
  *   and uses `reasoning_effort` (NOT the K2.x `thinking` parameter). The proxy
  *   detects K3 and skips the thinking-disable rewrite while keeping
  *   temperature/top_p enforcement. It does NOT inject a `thinking` block —
- *   K3 rejects it.
+ *   K3 rejects it. The same prefix covers `kimi-k3.2-flash` (K3.2 Flash,
+ *   December 2026), which is also always-thinking and uses `reasoning_effort`.
  * - Not intended for `moonshot-v1` models or non-Kimi providers, because this
  *   proxy rewrites requests to K2/K3-family-specific values:
  *   - thinking mode temperature = 1.0

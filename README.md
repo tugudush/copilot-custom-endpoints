@@ -23,6 +23,7 @@ That's it. No code, no servers to manage (unless the model specifically needs th
 | Model                        | Provider  | Proxy recommended? | Vision | Setup guide                                                                                                                                |
 | ---------------------------- | --------- | ------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Kimi K3.1 Pro**            | Moonshot  | **Yes (required)** | ✅     | [Manual setup](docs/models/kimi.md)                                                                                                        |
+| **Kimi K3.2 Flash**          | Moonshot  | **Yes (required)** | ✅     | [Manual setup](docs/models/kimi.md)                                                                                                        |
 | **MiMo V2.6 Pro**            | Xiaomi    | **Yes (tools)**    | ✅     | [Extension](https://marketplace.visualstudio.com/items?itemName=sdmapvstool.xiaomimimo-for-copilot) / [Manual setup](docs/models/mimo.md)  |
 | **MiMo V2.6 Flash**          | Xiaomi    | **Yes (tools)**    | ✅     | [Extension](https://marketplace.visualstudio.com/items?itemName=sdmapvstool.xiaomimimo-for-copilot) / [Manual setup](docs/models/mimo.md)  |
 | **MiMo V2.6 Pro UltraSpeed** | Xiaomi    | **Yes (tools)**    | ✅     | [Extension](https://marketplace.visualstudio.com/items?itemName=sdmapvstool.xiaomimimo-for-copilot) / [Manual setup](docs/models/mimo.md)  |
@@ -143,7 +144,7 @@ It approximates the cost of one point on the AA Intelligence Index under the com
 
 For example, GLM 5.3 Flash is `(0.5 × $0.15) + (0.1 × $0.50) = $0.125`, shown as `~$0.13`. Cached-input discounts are not included. Actual costs vary with context length, output length, caching, pricing tiers, promotions, and provider billing. DeepSeek estimates use peak rates; official off-peak rates are half.
 
-The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2** composites (re-based from v4.3.2 on October 31, 2026 — not comparable with earlier revisions of this table; **Gemini Helium**, **Claude Opus 5.6**, and **Claude Sonnet 5.6** enter on **v5.1**, ~3 points stricter on average). **Every pricing cell comes from first-party provider pricing or GitHub Copilot's official billing table, never OpenRouter.**
+The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2** composites (re-based from v4.3.2 on October 31, 2026 — not comparable with earlier revisions of this table; **Gemini Helium**, **Claude Opus 5.6**, and **Claude Sonnet 5.6** enter on **v5.1**, ~3 points stricter on average, and **Kimi K3.2 Flash** on **v5.1.1**). **Every pricing cell comes from first-party provider pricing or GitHub Copilot's official billing table, never OpenRouter.**
 
 | Model                        | Provider  | Cost per intelligence | Intelligence Score | Est. session | Vision | Context window |
 | ---------------------------- | --------- | --------------------- | ------------------ | ------------ | ------ | -------------- |
@@ -152,6 +153,7 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2
 | **MiMo V2.6 Flash**          | Xiaomi    | **~$0.0037**          | **26.7**           | ~$0.10       | ✅     | 1M             |
 | **GLM 5.3 Flash**            | Z.ai      | **~$0.0045**          | **27.8**           | ~$0.13       | ✅     | 1M             |
 | **MiniMax M3.1 Flash**       | MiniMax   | **~$0.0047**          | **28.9**           | ~$0.14       | ✅     | 1M             |
+| **Kimi K3.2 Flash**          | Moonshot  | **~$0.0061**          | **44**             | ~$0.27       | ✅     | 1M             |
 | **DeepSeek V4.1 Flash 1214** | DeepSeek  | **~$0.0066**          | **41**             | ~$0.27       | ✅     | 1M             |
 | **MiMo V2.6 Pro**            | Xiaomi    | **~$0.0102**          | **29.9**           | ~$0.30       | ✅     | 1M             |
 | **MiniMax M4**               | MiniMax   | **~$0.0151**          | **47**             | ~$0.71       | ✅     | 1M             |
@@ -185,6 +187,7 @@ The current AA values are **Artificial Analysis Intelligence Index v5.0–v5.0.2
 | **Claude Fable 5.1**         | Anthropic | **~$0.2012**          | **49.7**           | ~$10.00      | ✅     | 1M             |
 
 > `MiMo V2.6 Pro UltraSpeed` uses the MiMo V2.6 Pro score (same quality, lower latency).
+> `Kimi K3.2 Flash` (released December 21, 2026) uses Artificial Analysis' `max`-effort **v5.1.1** score (**44**; 41 `xhigh`, 39 `high`, 33 `medium`, 28 `low`) at flat $0.30 / $0.006 cached / $1.20 per 1M rates across the full 1M window; it is very verbose at `max` (297K output tokens/task), and the proxy setup is not yet wire-tested or VS Code-validated. See [docs/models/kimi.md](docs/models/kimi.md), [pricing](docs/pricing.md), and [benchmark provenance](docs/benchmarks.md#footnotes).
 > `Claude Opus 5.6` and `Claude Sonnet 5.6` (released December 21, 2026) use Artificial Analysis' `max`-effort **v5.1** scores (**65** and **59**, ~3 points stricter than v5.0.2) at unchanged flat $4 / $0.20 cached / $20 and $2 / $0.10 cached / $10 per 1M rates across the full 1M window. See [pricing](docs/pricing.md) and [benchmark provenance](docs/benchmarks.md#footnotes).
 > `Gemini Helium` uses Artificial Analysis' `xhigh`-effort v5.1 score (**55**; **50** at default `high`, ~3 points stricter than v5.0.2) at flat $1.50 / $0.075 implicit cache / $7.50 per 1M rates across the full 1M window. See [pricing](docs/pricing.md) and [benchmark provenance](docs/benchmarks.md#footnotes).
 > `DeepSeek V4.1 Flash 1214` uses AA's `max`-effort score (41). The direct setup was wire-tested on 1017, not 1214; see [docs/models/deepseek.md](docs/models/deepseek.md).

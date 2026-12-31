@@ -5,6 +5,7 @@
 This repository keeps durable validation records for custom language-model endpoint experiments. The current documented setups and their validation status are:
 
 - **Kimi K3.1 Pro** (Moonshot, October 23, 2026) — always-thinking; runs through the local proxy `proxy/kimi-proxy.mjs`. See [docs/models/kimi.md](docs/models/kimi.md).
+- **Kimi K3.2 Flash** (Moonshot, December 21, 2026) — `kimi-k3.2-flash`; first Flash-tier model, 1M context, native image + video input, always-thinking (`reasoning_effort` `low`/`medium`/`high`/`xhigh`/`max`, default `max`); same local proxy (`kimi-k3` prefix already covers it). Documented in [docs/models/kimi.md](docs/models/kimi.md); not yet wire-tested or verified in VS Code.
 - **Amazon Ergo 1.0** (Amazon Frontier Model Research, December 1, 2026) — `amazon.ergo-1.0` via Bedrock inference profiles; text-only; always-thinking; direct Bedrock OpenAI-compatible endpoint, no proxy. Documented in [docs/models/amazon-ergo.md](docs/models/amazon-ergo.md); endpoint wire-validated 2026-12-03, not yet verified in VS Code.
 - **GPT-6 Astra** (OpenAI, September 3, 2026) — native in GitHub Copilot. No custom-endpoint setup maintained here.
 - **GPT-6 Sol / GPT-6 Luna** (OpenAI, September 22, 2026) — `gpt-6-sol` and `gpt-6-luna`; GA in Copilot. No custom-endpoint setup maintained here.
@@ -115,9 +116,10 @@ When using the proxy, update VS Code config to point all MiMo V2.6 model URLs to
 
 ## Provider-specific constraints
 
-### Kimi K3.1 Pro / K2.x
+### Kimi K3.1 Pro / K3.2 Flash / K2.x
 
 - Assume the direct VS Code to Moonshot path is incompatible unless you revalidate it. The practical working path in this repo is VS Code -> local proxy -> Moonshot.
+- **K3.2 Flash** (December 21, 2026) is Moonshot's first Flash-tier model: always-thinking, `reasoning_effort` `low` / `medium` / `high` / `xhigh` / `max` (default `max`; chain-of-thought cannot be disabled), `tool_choice` `auto` / `none` / `required` (and named tools), `max_completion_tokens` defaults to 131072 (max 1048576), sampling fixed at `temperature=1` / `top_p=0.95` / `n=1` / zero penalties, 1M context, native text + image + video input. AA Intelligence Index **44** at `max` (v5.1.1) but very verbose at `max` (297K output tokens/task) — recommend `high` or lower. Flat pricing $0.30 / $0.006 cached / $1.20 per 1M. The proxy's `kimi-k3` prefix detection already covers `kimi-k3.2-flash`, so no proxy change is needed; the setup is documented but not yet wire-tested or validated in VS Code.
 - **K3.1 Pro** (October 2026) is always-thinking, `reasoning_effort` `low` / `high` / `max` (default `max`; chain-of-thought cannot be disabled — lower the effort instead), `tool_choice` supports `auto`, `required`, and named tools, `max_completion_tokens` defaults to 131072 (max 1048576), sampling is fixed at `temperature=1` / `top_p=0.95` / `n=1` / zero penalties, and vision accepts text + image plus video via `ms://<file-id>` (public image URLs are rejected). The proxy's `kimi-k3` prefix detection covers `kimi-k3.1-pro` and `kimi-k3.1-pro-highspeed`, so no proxy change is needed for new K3.1 slugs.
 - **K2.7 Code** (June 2026) is always-thinking and rejects `thinking: disabled`. The proxy detects `kimi-k2.7*` slugs and skips the thinking-disable rewrite while keeping temperature/top_p enforcement. `maxOutputTokens: 4096` was previously recommended for agent mode; on 1.146 the forwarding of `maxOutputTokens` to `max_completion_tokens` was only observed for reasoning-metadata entries, so treat that cap as unverified.
 - **K2.6 / K2.5**: Plain-chat requests must be rewritten to Kimi-compatible sampling values. Tool-enabled requests must also disable thinking.
