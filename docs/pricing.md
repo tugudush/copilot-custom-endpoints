@@ -1,6 +1,6 @@
 # Pricing
 
-> **Last updated:** December 22, 2026.
+> **Last updated:** December 31, 2026.
 
 > **GitHub Copilot bills by AI credits** (usage-based billing since June 1, 2026): every interaction burns credits based on actual token consumption, and agent-mode tasks consume far more than simple Q&A — a Pro+ allowance of 7,000 credits can disappear fast on frontier models. Cheaper alternative models (DeepSeek V4.1 Flash, MiMo, Qwen) are often **5–55× less cost** than the Copilot defaults; the table below shows the exact comparison.
 >
@@ -18,7 +18,7 @@ All prices below are in **USD per 1M tokens** (non-cached). To convert to AI cre
 
 All models are listed together below, sorted by Cost per intelligence ascending (lower is better). Models without a Cost per intelligence are ordered by estimated session cost ascending. Session cost assumes ~10K input + ~2K output tokens per turn, 50 turns.
 
-AA Intelligence Index values use the **v5.0–v5.0.2** scale (with **Gemini Helium**, **Claude Opus 5.6**, and **Claude Sonnet 5.6** entering on **v5.1**); per-model measurement caveats (thinking level, index version) live in [benchmarks.md](benchmarks.md).
+AA Intelligence Index values use the **v5.0–v5.0.2** scale (with **Gemini Helium**, **Claude Opus 5.6**, and **Claude Sonnet 5.6** entering on **v5.1**, and **Kimi K3.2 Flash** on **v5.1.1**); per-model measurement caveats (thinking level, index version) live in [benchmarks.md](benchmarks.md).
 
 | Model                        | Provider  | Cost per intelligence | Intelligence Score | Input (per 1M)                | Cached input                  | Output (per 1M)               | Est. session | Context window |
 | ---------------------------- | --------- | --------------------- | ------------------ | ----------------------------- | ----------------------------- | ----------------------------- | ------------ | -------------- |
@@ -27,6 +27,7 @@ AA Intelligence Index values use the **v5.0–v5.0.2** scale (with **Gemini Heli
 | **MiMo V2.6 Flash**          | Xiaomi    | **~$0.0037**          | **26.7**           | $0.14                         | $0.0028                       | $0.28                         | ~$0.10       | 1M             |
 | **GLM 5.3 Flash**            | Z.ai      | **~$0.0045**          | **27.8**           | $0.15                         | $0.03                         | $0.50                         | ~$0.13       | 1M             |
 | **MiniMax M3.1 Flash**       | MiniMax   | **~$0.0047**          | **28.9**           | $0.15                         | $0.015                        | $0.60                         | ~$0.14       | 1M             |
+| **Kimi K3.2 Flash**          | Moonshot  | **~$0.0061**          | **44**             | $0.30                         | $0.006                        | $1.20                         | ~$0.27       | 1M             |
 | **DeepSeek V4.1 Flash 1214** | DeepSeek  | **~$0.0066**          | **41**             | $0.30                         | $0.006                        | $1.20                         | ~$0.27       | 1M             |
 | **MiMo V2.6 Pro**            | Xiaomi    | **~$0.0102**          | **29.9**           | $0.435                        | $0.0036                       | $0.87                         | ~$0.30       | 1M             |
 | **MiniMax M4**               | MiniMax   | **~$0.0151**          | **47**             | $0.80                         | $0.05                         | $3.10                         | ~$0.71       | 1M             |
@@ -74,6 +75,7 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - **Gemini 4 Hydrogen:** flat rates across the full 1M window, unaffected by the December 1 step. Batch and Flex are half price ($0.75 / $3.75); Priority is $2.70 / $13.50; a free tier is available in AI Studio. Always thinks — token spend rises with the thinking level.
 > - **Gemini Helium:** succeeds Gemini 4 Hydrogen at the same flat $1.50 / $0.075 implicit cache / $7.50 per 1M rates across the full 1M window (Copilot GA on Pro through Enterprise with usage-based billing; free tier also available in AI Studio). Batch and Flex are half price ($0.75 / $3.75); Priority is $2.70 / $13.50. Explicit caching is unsupported; implicit caching needs prompts of at least 4,096 tokens. Supports five thinking levels (`minimal`, `low`, `medium`, default `high`, `xhigh`) — token spend rises with the thinking level. Its AA score is 55 at `xhigh` on Intelligence Index v5.1 (50 at default `high`); see [benchmark provenance](benchmarks.md#footnotes).
 > - **Gemini 4 Neon:** flat rates across the full 1M window with no December 1 step (50% above Carbon's intro rates, 25% below Carbon's December rates). Explicit caching is unsupported; implicit caching needs prompts of at least 4,096 tokens; Gemini API paid tier only, no free tier. Always thinks (`minimal` is rejected) — token spend rises with the thinking level.
+> - **Kimi K3.2 Flash:** released December 21, 2026; flat $0.30 input / $0.006 cached input / $1.20 output per 1M across the full 1M window (cache writes $0.30 for 5m, $0.60 for 1h). Its AA score (**44** at `max` effort) is the **v5.1.1** composite — 41 `xhigh`, 39 `high`, 33 `medium`, 28 `low` — and AA measures it as very verbose at `max` (297K output tokens/task vs a 134K median), so real sessions at `max` cost more than the $0.27 estimate; cost per intelligence is ~$0.27 ÷ 44 ≈ $0.0061. Not yet wire-tested or VS Code-validated. See [kimi.md](models/kimi.md).
 > - **Kimi K3.1 Pro, MiniMax M4 and MiniMax M3.1 Flash:** all always think, so control cost with `reasoning_effort`. M4's $0.71 session estimate uses 500K uncached input and 100K output tokens, and $0.71 ÷ 47 ≈ $0.0151; real reasoning-token usage varies. M4 is not yet VS Code-validated. See [kimi.md](models/kimi.md) and [minimax.md](models/minimax.md).
 > - **Amazon Ergo 1.0:** Bedrock global cross-Region rates; US cross-Region is $1.10 / $3.30 / $0.033 cache. Always thinks, so output spend includes reasoning; text-only. Endpoint wire-validated 2026-12-03; not yet VS Code-validated. See [amazon-ergo.md](models/amazon-ergo.md).
 > - **Muse Spark 1.3:** the day-one `muse-spark-1.3-contributor` SKU is excluded because Meta may train future models on its prompts and completions.
@@ -82,7 +84,7 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - Artificial Analysis measures several models as very verbose (Qwen 4 Max: 127M output tokens on its Intelligence Index run vs a 65.4M median), so real sessions can cost more than the modeled token counts.
 > - For typical Copilot chat usage (short-to-medium prompts), you'll almost always fall in the lowest pricing tier.
 
-> Prices last broadly verified: December 3, 2026; MiniMax M4 verified December 5, GPT-6.2 Sol verified December 6, GPT-6.3 Astra verified December 12, DeepSeek verified December 16, Gemini Helium verified December 19, and Claude Opus 5.6 / Sonnet 5.6 verified December 22, 2026. Always check the official pages for the latest rates:
+> Prices last broadly verified: December 3, 2026; MiniMax M4 verified December 5, GPT-6.2 Sol verified December 6, GPT-6.3 Astra verified December 12, DeepSeek verified December 16, Gemini Helium verified December 19, Claude Opus 5.6 / Sonnet 5.6 verified December 22, and Kimi K3.2 Flash verified December 31, 2026. Always check the official pages for the latest rates:
 >
 > - [GitHub Copilot models & pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)
 > - [Amazon Bedrock Ergo pricing](https://aws.amazon.com/products/ergo/pricing/)
@@ -165,6 +167,9 @@ Cost per intelligence = estimated session cost ÷ Intelligence Index score. Sess
 > - [Artificial Analysis GLM-5.4](https://artificialanalysis.ai/models/glm-5-4)
 > - [Kimi pricing](https://platform.kimi.ai/docs/pricing)
 > - [Kimi K3.1 Pro quickstart](https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart)
+> - [Kimi K3.2 Flash quickstart](https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart)
+> - [Kimi K3.2 Flash pricing](https://www.kimi.ai/resources/kimi-k3-2-flash-pricing)
+> - [Artificial Analysis Kimi K3.2 Flash](https://artificialanalysis.ai/models/kimi-k3-2-flash)
 > - [xAI model pricing](https://docs.x.ai/docs/models)
 > - [Meta Model API pricing](https://dev.meta.ai/docs/pricing-rate-limits)
 > - [Meta Muse Spark model card](https://dev.meta.ai/models/muse-spark)
